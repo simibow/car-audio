@@ -52,133 +52,157 @@ Widget build(BuildContext context) {
             ),
           ],
         ),
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                main1,
-                main2,
-              ],
+        body: SingleChildScrollView(
+          child: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  main1,
+                  main2,
+                ],
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 25.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Recently played',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10), // Add spacing between text and row
+                  Container(
+                    height: 120, // Adjust height if needed
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                        children: [
+                          Image.asset('assets/album1.jpeg', width: 100, height: 100),
+                          const SizedBox(width: 10),
+                          Image.asset('assets/album2.png', width: 100, height: 100),
+                          const SizedBox(width: 10),
+                          Image.asset('assets/album3.webp', width: 100, height: 100),
+                          const SizedBox(width: 10),
+                          Image.asset('assets/album4.webp', width: 100, height: 100),
+                        ],
+                      ),
+                    ),
+                  ),
+          
+                  const Text(
+                    'Your podcasts',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10), // Add spacing between text and row
+                  Container(
+                    height: 120, // Adjust height if needed
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                        children: [
+                          Image.asset('assets/album10.png', width: 100, height: 100),
+                          const SizedBox(width: 10),
+                          Image.asset('assets/album9.jpeg', width: 100, height: 100),
+                          const SizedBox(width: 10),
+                          Image.asset('assets/album8.webp', width: 100, height: 100),
+                        ],
+                      ),
+                    ),
+                  ),
+          
+                  const Text(
+                    'We think you might like these',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10), // Add spacing between text and row
+                  Container(
+                    height: 120, // Adjust height if needed
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                        children: [
+                          Image.asset('assets/album5.webp', width: 100, height: 100),
+                          const SizedBox(width: 10),
+                          Image.asset('assets/album6.png', width: 100, height: 100),
+                          const SizedBox(width: 10),
+                          Image.asset('assets/album7.jpeg', width: 100, height: 100),
+                        ],
+                      ),
+                    ),
+                  ),
+          
+                  const Text(
+                    'New releases',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10), // Add spacing between text and row
+                  Container(
+                    height: 120, // Adjust height if needed
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                        children: [
+                          Image.asset('assets/album7.jpeg', width: 100, height: 100),
+                          const SizedBox(width: 10),
+                          Image.asset('assets/album5.webp', width: 100, height: 100),
+                          
+                        ],
+                      ),
+                    ),
+                  )
+                ]
+              ),
+              
             ),
           ),
-          child: Padding(
-            padding: const EdgeInsets.only(left: 30.0, top: 10.0, bottom: 10.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Recently played',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10), // Add spacing between text and row
-                Container(
-                  height: 120, // Adjust height if needed
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
-                      children: [
-                        Image.asset('assets/album1.jpeg', width: 100, height: 100),
-                        const SizedBox(width: 10),
-                        Image.asset('assets/album2.png', width: 100, height: 100),
-                        const SizedBox(width: 10),
-                        Image.asset('assets/album3.webp', width: 100, height: 100),
-                        const SizedBox(width: 10),
-                        Image.asset('assets/album4.webp', width: 100, height: 100),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const Text(
-                  'Your podcasts',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10), // Add spacing between text and row
-                Container(
-                  height: 120, // Adjust height if needed
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
-                      children: [
-                        Image.asset('assets/album10.png', width: 100, height: 100),
-                        const SizedBox(width: 10),
-                        Image.asset('assets/album9.jpeg', width: 100, height: 100),
-                        const SizedBox(width: 10),
-                        Image.asset('assets/album8.webp', width: 100, height: 100),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const Text(
-                  'We think you might like these',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10), // Add spacing between text and row
-                Container(
-                  height: 120, // Adjust height if needed
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
-                      children: [
-                        Image.asset('assets/album5.webp', width: 100, height: 100),
-                        const SizedBox(width: 10),
-                        Image.asset('assets/album6.png', width: 100, height: 100),
-                        const SizedBox(width: 10),
-                        Image.asset('assets/album7.jpeg', width: 100, height: 100),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const Text(
-                  'New releases',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10), // Add spacing between text and row
-                Container(
-                  height: 120, // Adjust height if needed
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
-                      children: [
-                        Image.asset('assets/album7.jpeg', width: 100, height: 100),
-                        const SizedBox(width: 10),
-                        Image.asset('assets/album5.webp', width: 100, height: 100),
-                        
-                      ],
-                    ),
-                  ),
-                )
-              ]
-            ),
-            
-          ),
+          
         ),
+        bottomNavigationBar: BottomNavigationBar(
+          backgroundColor: Colors.transparent, // Transparent background
+          elevation: 0, 
+          selectedItemColor: Colors.white, //Full opacity if selected
+          unselectedItemColor: Colors.white.withOpacity(0.6), // Color of unselected icons
+          iconSize: 30, // Increase icon size
+          items: const <BottomNavigationBarItem>[
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home),
+              label: '', // Empty label
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.search),
+              label: '', // Empty label
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.library_music_rounded),
+              label: '', // Empty label
+              )
+            ]
+          )
+        )
       ),
-    ),
-  );
-}
+    );
+  }
 }
