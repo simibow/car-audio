@@ -64,16 +64,16 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - images/album1.jpeg
-    - images/album2.png
-    - images/album3.webp
-    - images/album4.webp
-    - images/album5.webp
-    - images/album6.png
-    - images/album7.jpeg
-    - images/album8.webp
-    - images/album9.jpeg
-    - images/album10.png
+    - assets/album1.jpeg
+    - assets/album2.png
+    - assets/album3.webp
+    - assets/album4.webp
+    - assets/album5.webp
+    - assets/album6.png
+    - assets/album7.jpeg
+    - assets/album8.webp
+    - assets/album9.jpeg
+    - assets/album10.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

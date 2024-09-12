@@ -7,7 +7,7 @@ import 'dart:io';
 
 void main() {
   runApp(
-    MaterialApp(
+    const MaterialApp(
       title: 'Landing page',
       home: MyWidget(),
     ),
@@ -17,8 +17,8 @@ void main() {
 // This is the main page to log in make an account etc. That's what you see after you decide to sign up.
 class MyWidget extends StatelessWidget {
   const MyWidget({super.key});
-  static const Color main1 =  Color(0x2A030E);
-  static const Color main2 =  Color(0x3A105C);
+  static const Color main1 =  Color(0x002a030e);
+  static const Color main2 =  Color(0x003a105c);
 
 @override
 Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ Widget build(BuildContext context) {
           backgroundColor: Colors.grey.shade900, // Background color for the AppBar
           elevation: 1, // Shadow for a more seamless look
           centerTitle: true, // Center the title
-          title: Text(
+          title: const Text(
             'THE APP', // Replace with your desired title
             style: TextStyle(
               color: Colors.white,
@@ -45,7 +45,7 @@ Widget build(BuildContext context) {
           ),
           actions: [
             IconButton(
-              icon: Icon(Icons.settings, color: Colors.white),
+              icon: const Icon(Icons.settings, color: Colors.white),
               onPressed: () {
                 // Handle settings icon press
               },
@@ -53,7 +53,7 @@ Widget build(BuildContext context) {
           ],
         ),
         body: Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -64,11 +64,11 @@ Widget build(BuildContext context) {
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(30.0),
+            padding: const EdgeInsets.only(left: 30.0, top: 10.0, bottom: 10.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Recently played',
                   style: TextStyle(
                     color: Colors.white,
@@ -76,18 +76,105 @@ Widget build(BuildContext context) {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 20), // Add spacing between text and row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
-                  children: [
-                    Image.asset('assets/album1.jpeg', width: 100, height: 100), // Adjust size as needed
-                    SizedBox(width: 10), // Add spacing between images
-                    Image.asset('assets/album2.jpeg', width: 100, height: 100), // Example additional image
-                    // Add more images if needed
-                  ],
+                const SizedBox(height: 10), // Add spacing between text and row
+                Container(
+                  height: 120, // Adjust height if needed
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                      children: [
+                        Image.asset('assets/album1.jpeg', width: 100, height: 100),
+                        const SizedBox(width: 10),
+                        Image.asset('assets/album2.png', width: 100, height: 100),
+                        const SizedBox(width: 10),
+                        Image.asset('assets/album3.webp', width: 100, height: 100),
+                        const SizedBox(width: 10),
+                        Image.asset('assets/album4.webp', width: 100, height: 100),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
+
+                const Text(
+                  'Your podcasts',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 10), // Add spacing between text and row
+                Container(
+                  height: 120, // Adjust height if needed
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                      children: [
+                        Image.asset('assets/album10.png', width: 100, height: 100),
+                        const SizedBox(width: 10),
+                        Image.asset('assets/album9.jpeg', width: 100, height: 100),
+                        const SizedBox(width: 10),
+                        Image.asset('assets/album8.webp', width: 100, height: 100),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const Text(
+                  'We think you might like these',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 10), // Add spacing between text and row
+                Container(
+                  height: 120, // Adjust height if needed
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                      children: [
+                        Image.asset('assets/album5.webp', width: 100, height: 100),
+                        const SizedBox(width: 10),
+                        Image.asset('assets/album6.png', width: 100, height: 100),
+                        const SizedBox(width: 10),
+                        Image.asset('assets/album7.jpeg', width: 100, height: 100),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const Text(
+                  'New releases',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 10), // Add spacing between text and row
+                Container(
+                  height: 120, // Adjust height if needed
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                      children: [
+                        Image.asset('assets/album7.jpeg', width: 100, height: 100),
+                        const SizedBox(width: 10),
+                        Image.asset('assets/album5.webp', width: 100, height: 100),
+                        
+                      ],
+                    ),
+                  ),
+                )
+              ]
             ),
+            
           ),
         ),
       ),
