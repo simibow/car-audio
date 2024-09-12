@@ -14,11 +14,12 @@ void main() {
   );
 }
 
-// This is the main page to log in make an account etc. That's what you see after you decide to sign up.
+// This is the homepage of the app
 class MyWidget extends StatelessWidget {
   const MyWidget({super.key});
-  static const Color main1 =  Color(0x002a030e);
-  static const Color main2 =  Color(0x003a105c);
+static const Color main1 = Color(0xFF2A030E); // Dark black
+static const Color main2 = Color(0xFF3A105C); // Dark blue
+static const Color main3 = Color(0x8D86C9);   // Semi-transparent lavender
 
 @override
 Widget build(BuildContext context) {
@@ -27,19 +28,17 @@ Widget build(BuildContext context) {
       debugShowCheckedModeBanner: false, // Hide the debug tag
       theme: ThemeData(
         fontFamily: 'Inter',
-        // scaffoldBackgroundColor: red, // Set the background color
       ),
       home: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.grey.shade900, // Background color for the AppBar
-          elevation: 1, // Shadow for a more seamless look
+          backgroundColor: Colors.transparent, 
           centerTitle: true, // Center the title
           title: const Text(
-            'THE APP', // Replace with your desired title
+            'THE APP', 
             style: TextStyle(
               color: Colors.white,
-              fontSize: 25, // Adjust font size as needed
+              fontSize: 25, 
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -47,7 +46,9 @@ Widget build(BuildContext context) {
             IconButton(
               icon: const Icon(Icons.settings, color: Colors.white),
               onPressed: () {
-                // Handle settings icon press
+                Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => SettingsPage()),);
               },
             ),
           ],
@@ -62,13 +63,21 @@ Widget build(BuildContext context) {
                   main1,
                   main2,
                 ],
+                stops: [ // Trying to manipulate the gradient
+                  0.0,
+                  
+                  1.0
+                ]
               ),
             ),
+            
             child: Padding(
               padding: const EdgeInsets.only(left: 25.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                const SizedBox(height: 10), 
+
                   const Text(
                     'Recently played',
                     style: TextStyle(
@@ -77,13 +86,13 @@ Widget build(BuildContext context) {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 10), // Add spacing between text and row
+                  const SizedBox(height: 8), 
                   Container(
-                    height: 120, // Adjust height if needed
+                    height: 120, 
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                        mainAxisAlignment: MainAxisAlignment.center, 
                         children: [
                           Image.asset('assets/album1.jpeg', width: 100, height: 100),
                           const SizedBox(width: 10),
@@ -105,13 +114,13 @@ Widget build(BuildContext context) {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 10), // Add spacing between text and row
+                  const SizedBox(height: 8), 
                   Container(
-                    height: 120, // Adjust height if needed
+                    height: 120, 
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                        mainAxisAlignment: MainAxisAlignment.center, 
                         children: [
                           Image.asset('assets/album10.png', width: 100, height: 100),
                           const SizedBox(width: 10),
@@ -131,13 +140,13 @@ Widget build(BuildContext context) {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 10), // Add spacing between text and row
+                  const SizedBox(height: 10), 
                   Container(
-                    height: 120, // Adjust height if needed
+                    height: 120, 
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                        mainAxisAlignment: MainAxisAlignment.center, 
                         children: [
                           Image.asset('assets/album5.webp', width: 100, height: 100),
                           const SizedBox(width: 10),
@@ -157,13 +166,13 @@ Widget build(BuildContext context) {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 10), // Add spacing between text and row
+                  const SizedBox(height: 8), 
                   Container(
-                    height: 120, // Adjust height if needed
+                    height: 120, 
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center, // Center align images horizontally
+                        mainAxisAlignment: MainAxisAlignment.center, 
                         children: [
                           Image.asset('assets/album7.jpeg', width: 100, height: 100),
                           const SizedBox(width: 10),
@@ -178,8 +187,9 @@ Widget build(BuildContext context) {
               
             ),
           ),
-          
         ),
+// This is the bottom navbar that is visible all the time, can be coded to be functional on press
+
         bottomNavigationBar: BottomNavigationBar(
           backgroundColor: Colors.transparent, // Transparent background
           elevation: 0, 
@@ -202,6 +212,41 @@ Widget build(BuildContext context) {
             ]
           )
         )
+      ),
+    );
+  }
+}
+
+// This will be the second settings page, where danger mode and other functionalities can be edited
+class SettingsPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+      title: const Text(
+            'Settings', 
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 25, 
+              fontWeight: FontWeight.bold,
+            ),
+          ),        
+        centerTitle: true, // Center the title
+        backgroundColor: Colors.black, 
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.white,),
+          onPressed: () {
+            Navigator.of(context).pop(); // Navigate back to the previous page
+          },
+        ),
+      ),
+      body: Center(
+        child: Text(
+          'Settings Page',
+          style: TextStyle(
+            fontSize: 24,
+            color: Colors.black),
+        ),
       ),
     );
   }
