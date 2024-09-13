@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
 import 'dart:async';
 import 'package:just_audio/just_audio.dart';
+import 'package:audio_service/audio_service.dart';
 
 void main() {
   runApp(const MyApp());
@@ -88,15 +89,74 @@ class _MyHomePageState extends State<MyHomePage> {
   Position? _currentPosition;
   StreamSubscription<Position>? _positionStreamSubscription;
   late AudioPlayer _audioPlayer;
+  Duration? _totalAudioDuration;
+  Duration _currentAudioPosition = Duration.zero;
+  final _playlist = ConcatenatingAudioSource(
+    children: [
+      AudioSource.asset(
+        'assets/audio/Stromae - Papaoutai Instrumental.mp3',
+        tag: {'title': 'Papaoutai'},
+      ),
+      AudioSource.asset(
+        'assets/audio/c-minor-song.wav',
+        tag: {'title': 'C minor song'},
+      ),
+    ],
+  );
 
+  Future<void> _initPlaylist() async {
+    // await _audioPlayer.setLoopMode(LoopMode.off);
+    // await _audioPlayer.setAudioSource(_playlist);
+      try {
+        // Set LoopMode to `off`
+        await _audioPlayer.setLoopMode(LoopMode.off);
+
+        // Initialize the playlist and load it into the player
+        print('Setting audio source...');
+        await _audioPlayer.setAudioSource(_playlist);
+        print('Audio source set successfully');
+      } catch (e) {
+        print('Error initializing playlist: $e');
+      }
+  }
 
   @override
   void initState() {
     super.initState();
     // Fetch the location and elevation data when the widget is initialized
     _startLocationUpdates();
-    _audioPlayer = AudioPlayer()..setAsset('assets/audio/Stromae - Papaoutai Instrumental.mp3');
+    _audioPlayer = AudioPlayer();
+    print('Initializing playlist...');
+    _initPlaylist().then((_) {
+      print('Playlist initialized');
+    });
+
+    // listen for updates in the audio timestamp
+    _audioPlayer.durationStream.listen((duration) {
+      print('Total duration updated: $duration');
+      setState(() {
+        _totalAudioDuration = duration;
+      });
+    });
+
+    _audioPlayer.positionStream.listen((position) {
+      print('Current position updated: $position');
+      setState(() {
+        _currentAudioPosition = position;
+      });
+    });
+
+      // Listen for when a track completes and move to the next one
+    _audioPlayer.processingStateStream.listen((state) {
+      print('Processing state: $state');
+      if (state == ProcessingState.completed) {
+        print('Track completed, moving to the next track');
+        _audioPlayer.seekToNext(); // Automatically move to the next track
+      }
+    });
   }
+
+
 
   @override
   void dispose() {
@@ -118,6 +178,16 @@ class _MyHomePageState extends State<MyHomePage> {
           double? currentElevation = await getElevation(position.latitude, position.longitude);
           print('Elevation fetched: $currentElevation');
 
+          if (currentElevation != null) {
+            // set volume based on elevation
+            if (currentElevation > 20) {
+              _audioPlayer.setVolume(0.2); // reduce volume to 20% if the area is high -> dangerous
+            }
+            else{
+              _audioPlayer.setVolume(1.0); // set to normal volume in safe zones
+            }
+          }
+
           setState(() {
             _currentPosition = position;
             elevation = currentElevation;
@@ -125,6 +195,13 @@ class _MyHomePageState extends State<MyHomePage> {
         }
       },
     );
+  }
+
+  String _formatAudioDuration(Duration duration) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    final minutes = twoDigits(duration.inMinutes.remainder(60));
+    final seconds = twoDigits(duration.inSeconds.remainder(60));
+    return '$minutes:$seconds';
   }
 
   @override
@@ -145,6 +222,7 @@ class _MyHomePageState extends State<MyHomePage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              
               _currentPosition == null
                   ? CircularProgressIndicator() // Show loading indicator while fetching location
                   : Column(
@@ -159,17 +237,73 @@ class _MyHomePageState extends State<MyHomePage> {
                           Text("Error fetching elevation data"),
                       ],
                     ),
+
+                    const SizedBox(height: 20),
+
+                    StreamBuilder<SequenceState?>(
+                      stream: _audioPlayer.sequenceStateStream,
+                      builder: (context, snapshot) {
+                        final state = snapshot.data;
+                        if (state == null) {
+                          print('SequenceState is null');
+                          return const SizedBox(); // no track loaded
+                        }
+                        
+                        if (state?.sequence.isEmpty ?? true) {
+                          print('Sequence is empty');
+                          return const SizedBox(); // no songs in playlist
+                        }
+                        final currentSource = state.currentSource;
+                        if (currentSource == null) {
+                          print('No current source available');
+                          return const Text('No source available');
+                        }
+                        if (currentSource?.tag == null || currentSource!.tag is! Map<String, dynamic>) {
+                          // if no tag or invalid formatting display a message
+                          return const Text(
+                            'No title available',
+                            style: TextStyle(
+                              fontSize: 24,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          );
+                        }
+
+                        // get title from tag
+                        final title = (currentSource!.tag as Map<String, dynamic>)['title'] as String;
+                        return Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        );
+                      },
+                    ),
+                    // display the timestamp in the audio and its total duration
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(
+                        '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
+                        style: TextStyle(fontSize: 18, color: Colors.white),
+                      ),
+                    ),
+
+                    // display the play and pause audio controls
                     Controls(audioPlayer: _audioPlayer),
             ],
           ),
-                // Controls(audioPlayer: _audioPlayer),
-                // ]
         ),
       ),
     );
   }
 }
 
+
+// class for the audio player controls
 class Controls extends StatelessWidget {
   const Controls({
     super.key,
