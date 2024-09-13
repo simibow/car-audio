@@ -40,6 +40,7 @@ dependencies:
   permission_handler: ^11.3.1
   image: ^4.2.0
   image_picker: ^1.1.2
+  google_ml_face_detection: ^0.0.3
 
 dev_dependencies:
   flutter_test:

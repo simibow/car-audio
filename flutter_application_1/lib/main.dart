@@ -1,47 +1,48 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:google_ml_kit/google_ml_kit.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 // import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
 import 'dart:io';
 
+// Initializing the face detector from Ml Kit used https://pub.dev/packages/google_ml_kit
 final FaceDetector faceDetector = GoogleMlKit.vision.faceDetector(
-   FaceDetectorOptions(
-    enableLandmarks: true,
-    enableContours: true,
-    enableTracking: true,
-    enableClassification: true, // Required to asess whether smiling or not/eyes open or not
-   ),
-); // Initializing the face detector from Ml Kit used https://pub.dev/packages/google_ml_kit
+   FaceDetectorOptions (
+    enableClassification: true, // Eyes open or closed
+    )
+);
 
 Future<void> detectFaces(XFile imageFile) async {
   final inputImage = InputImage.fromFilePath(imageFile.path);
   final List<Face> faces = await faceDetector.processImage(inputImage); // Process the image taken
 
-  if (faces.isEmpty) {
-    print('No faces detected. Stop the car and get some rest!');  // Assume the driver fell asleep - show warning
-  } else {
-    print('Face detected. Wishing you a pleasant drive.'); // Print in the console whether it detected the face or not - it only manages to do so in vertical 
-      /// Access the both eyes open probability
-      for (Face face in faces) {
-      final double? leftEyeOpenProbability = face.leftEyeOpenProbability;
-      final double? rightEyeOpenProbability = face.rightEyeOpenProbability;
+  if (faces.isEmpty) { // If no faces found
+      print('No faces detected. Stop the car and get some rest!');  // Assume the driver fell asleep - show warning
 
-      if (leftEyeOpenProbability != null && rightEyeOpenProbability != null) {
-        print('Left eye open probability: $leftEyeOpenProbability');
-        print('Right eye open probability: $rightEyeOpenProbability');
+    } else { // If face found
+        print('Face detected. Wishing you a pleasant drive.'); // Print in the console whether it detected the face or not - it only manages to do so in vertical 
+          
+          /// Access the both eyes open probability
+          for (Face face in faces) {
+            final double? leftEyeOpenProbability = face.leftEyeOpenProbability;
+            final double? rightEyeOpenProbability = face.rightEyeOpenProbability;
 
-        if (leftEyeOpenProbability <= 0.6 && rightEyeOpenProbability <= 0.6) {
-          print('Both eyes are likely closed or partially closed. You should take a break!');
-        } else {
-          print('Eyes are open and active.');
-        }
-      } else {
-        print('Eye open probability information not available');
-      }
-    
-    }  }
-  }
+            if (leftEyeOpenProbability != null && rightEyeOpenProbability != null) {
+              print('Left eye open probability: $leftEyeOpenProbability'); // Printing the data just for extra info
+              print('Right eye open probability: $rightEyeOpenProbability');
+
+            if (leftEyeOpenProbability <= 0.6 && rightEyeOpenProbability <= 0.6) { // Less than 0.6 probably means they have eyes closed according to docs
+              print('Both eyes are likely closed or partially closed. You should take a break! You are falling asleep.');
+            } else {
+              print('Eyes are open and active.'); // No issue, continue driving
+            }
+          } else {
+            print('Eye open probability information not available'); // Display when the google ml kit doesnt access eyes
+          }    
+        }  
+    }
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
