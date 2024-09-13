@@ -1,142 +1,161 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:google_ml_kit/google_ml_kit.dart';
-import 'package:permission_handler/permission_handler.dart';
+// import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
 import 'dart:io';
 
-Future<void> main() async {
+final FaceDetector faceDetector = GoogleMlKit.vision.faceDetector(); // Initializing the face detector from Ml Kit used https://pub.dev/packages/google_ml_kit
 
+Future<void> detectFaces(XFile imageFile) async {
+  final inputImage = InputImage.fromFilePath(imageFile.path);
+  final List<Face> faces = await faceDetector.processImage(inputImage); // Process the image taken
+
+  if (faces.isEmpty) {
+    print('No faces detected.'); 
+  } else {
+    print('Face(s) detected  yaaaass'); // Print in the console whether it detected the face or not - it only manages to do so in vertical 
+    }
+  }
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // List list of the available cameras on the device.
-  final cameras = await availableCameras();
+
+  final cameras = await availableCameras(); // Look for cameras (front and back)
 
   final frontCamera = cameras.firstWhere(
-    (camera) => camera.lensDirection == CameraLensDirection.front,
-    orElse: () => cameras.first, // Fallback to the first camera if no front camera is found
+    (camera) => camera.lensDirection == CameraLensDirection.front, // Camera we want to use is in the front so change lens direction and make it the initial 
+    orElse: () => cameras.first, // If front not found then go back to the back camera
   );
-  // Get a specific camera from the list of available cameras.
-  final selfieCamera = frontCamera;
 
   runApp(
     MaterialApp(
-      theme: ThemeData.dark(),
-      home: TakePictureScreen(
-        // Pass the appropriate camera to the TakePictureScreen widget.
-        camera: selfieCamera,
-      ),
+      theme: ThemeData.dark(), // Display the screen with the camera
+      home: TakePictureScreen(camera: frontCamera),
     ),
   );
 }
 
-// A screen that allows users to take a picture using a given camera.
+// The screen that displays the camera chosen (front in our case)
 class TakePictureScreen extends StatefulWidget {
   const TakePictureScreen({
     super.key,
     required this.camera,
   });
 
-  final CameraDescription camera;
+  final CameraDescription camera; // Holds description of the camera to be used in the widget 
 
   @override
   TakePictureScreenState createState() => TakePictureScreenState();
 }
 
 class TakePictureScreenState extends State<TakePictureScreen> {
-  late CameraController _controller;
-  late Future<void> _initializeControllerFuture;
+  late CameraController _controller; // Initialize controller to manage the hardware (camera) to be able to take pictures
+  late Future<void> _initializeControllerFuture; // Will be used later but needs to be initalized before, will hold future result
 
   @override
   void initState() {
     super.initState();
-    // To display the current output from the Camera,
-    // create a CameraController.
     _controller = CameraController(
-      // Get a specific camera from the list of available cameras.
       widget.camera,
-      // Define the resolution to use.
-      ResolutionPreset.medium,
+      ResolutionPreset.medium, // Pick the clarity of image
     );
 
-    // Next, initialize the controller. This returns a Future.
-    _initializeControllerFuture = _controller.initialize();
+    _initializeControllerFuture = _controller.initialize(); // Prepare camera for use
   }
 
-  @override
-  void dispose() {
-    // Dispose of the controller when the widget is disposed.
-    _controller.dispose();
-    super.dispose();
-  }
+  // @override
+  // void dispose() {
+  //   _controller.dispose(); // Closes the camera
+  //   super.dispose();
+  // }
+
+// UI of the face detection with appbar, display of the camera preview 
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Assess fatigue')),
-      // You must wait until the controller is initialized before displaying the
-      // camera preview. Use a FutureBuilder to display a loading spinner until the
-      // controller has finished initializing.
+      appBar: AppBar(title: const Text('Detect the face')),
       body: FutureBuilder<void>(
         future: _initializeControllerFuture,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.done) {
-            // If the Future is complete, display the preview.
+          if (snapshot.connectionState == ConnectionState.done) { // If the connection with the camera is done (initialization is complete), display the preview
             return CameraPreview(_controller);
           } else {
-            // Otherwise, display a loading indicator.
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator()); // If still loading show the progress indicator
           }
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        // Provide an onPressed callback.
+      floatingActionButton: FloatingActionButton( // Button to take the picture
         onPressed: () async {
-          // Take the Picture in a try / catch block. If anything goes wrong,
-          // catch the error.
           try {
-            // Ensure that the camera is initialized.
-            await _initializeControllerFuture;
+            await _initializeControllerFuture; // Wait until the camera is ready
 
-            // Attempt to take a picture and get the file `image`
-            // where it was saved.
-            final image = await _controller.takePicture();
+            final image = await _controller.takePicture(); // Takes a picture, waits to complete and the result is xfile 
 
-            if (!context.mounted) return;
-
-            // If the picture was taken, display it on a new screen.
             await Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (context) => DisplayPictureScreen(
-                  // Pass the automatically generated path to
-                  // the DisplayPictureScreen widget.
-                  imagePath: image.path,
+                builder: (context) => DisplayPictureScreen( // Open in a new page
+                  imagePath: image.path, // Image taken becomes the image path for the displaying of the image
                 ),
               ),
             );
           } catch (e) {
-            // If an error occurs, log the error to the console.
-            print(e);
+            print(e); // Print errors that took place when we were taking the picture
           }
         },
-        child: const Icon(Icons.camera_alt),
+        child: const Icon(Icons.camera_alt), // Simply display a camera icon in the button
       ),
     );
   }
 }
 
-// A widget that displays the picture taken by the user.
-class DisplayPictureScreen extends StatelessWidget {
-  final String imagePath;
+class DisplayPictureScreen extends StatefulWidget {
+  final String imagePath; // Accessing the image path (image that we took)
 
   const DisplayPictureScreen({super.key, required this.imagePath});
 
   @override
+  _DisplayPictureScreenState createState() => _DisplayPictureScreenState();
+}
+class _DisplayPictureScreenState extends State<DisplayPictureScreen> {
+  late Future<void> _detectFacesFuture; // The faces will be detected in the image later
+
+  @override
+  void initState() {
+    super.initState();
+    _detectFacesFuture = _detectFaces(widget.imagePath); // Now we process the image using function from the top
+  }
+
+  Future<void> _detectFaces(String imagePath) async {
+    await detectFaces(XFile(imagePath)); // calls the detectFaces function, passing an XFile created from the imagePath, Xfile comes from the camera package, needed for the photo just taken
+  }
+
+// Build the UI of the app, display the picture taken 
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tired or not tired')),
-      // The image is stored as a file on the device. Use the `Image.file`
-      // constructor with the given path to display the image.
-      body: Image.file(File(imagePath)),
+      appBar: AppBar(title: const Text('Display result')),
+
+      body: FutureBuilder<void>( // It builds content based on the state of face detecting from image
+        future: _detectFacesFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.done) {
+            if (snapshot.hasError) {
+              return Center(child: Text('Error detecting faces: ${snapshot.error}')); // Display error
+            } else {
+              return Column(
+                children: [
+                  Image.file(File(widget.imagePath)), // Display the image after being taken AND detected face
+                ],
+              );
+            }
+          } else {
+            return const Center(child: CircularProgressIndicator()); // Display the loading stage as it can take some time
+          }
+        },
+      ),
     );
   }
 }
