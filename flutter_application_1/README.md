@@ -8,6 +8,11 @@ The drowsiness system detecting whether the driver is tired or not works as expl
  1. If face visible the driver is not tired (not asleep)
  2. If face is not detected, the driver is tired (fell asleep) 
 
+ - The camera detects the eyes open or closed (*REQUIRES CLASSIFICATION MODE FROM MLKIT*):
+  1. If the eyes are closed (probability under 0.6) then warning is printed in the console
+  2. If eyes are open, all is well
+
+
  In the second instance, a warning is sent to the driver
 
  I researched a lot of packages and used:
