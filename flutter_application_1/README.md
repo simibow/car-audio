@@ -9,3 +9,8 @@ The drowsiness system detecting whether the driver is tired or not works as expl
  2. If face is not detected, the driver is tired (fell asleep) 
 
  In the second instance, a warning is sent to the driver
+
+ I researched a lot of packages and used:
+ - https://github.com/ricardocaste/face_detection/blob/main/lib/main.dart
+ - https://medium.com/@lanresamuel2002/implementing-face-detection-in-flutter-with-google-ml-kit-244d73ecd9af
+ - https://pub.dev/packages/google_mlkit_face_detection

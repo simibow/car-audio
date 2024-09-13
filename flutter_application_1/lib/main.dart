@@ -5,17 +5,42 @@ import 'package:google_ml_kit/google_ml_kit.dart';
 import 'dart:async';
 import 'dart:io';
 
-final FaceDetector faceDetector = GoogleMlKit.vision.faceDetector(); // Initializing the face detector from Ml Kit used https://pub.dev/packages/google_ml_kit
+final FaceDetector faceDetector = GoogleMlKit.vision.faceDetector(
+   FaceDetectorOptions(
+    enableLandmarks: true,
+    enableContours: true,
+    enableTracking: true,
+    enableClassification: true, // Required to asess whether smiling or not/eyes open or not
+   ),
+); // Initializing the face detector from Ml Kit used https://pub.dev/packages/google_ml_kit
 
 Future<void> detectFaces(XFile imageFile) async {
   final inputImage = InputImage.fromFilePath(imageFile.path);
   final List<Face> faces = await faceDetector.processImage(inputImage); // Process the image taken
 
   if (faces.isEmpty) {
-    print('No faces detected.'); 
+    print('No faces detected. Stop the car and get some rest!');  // Assume the driver fell asleep - show warning
   } else {
-    print('Face(s) detected  yaaaass'); // Print in the console whether it detected the face or not - it only manages to do so in vertical 
-    }
+    print('Face detected. Wishing you a pleasant drive.'); // Print in the console whether it detected the face or not - it only manages to do so in vertical 
+      /// Access the both eyes open probability
+      for (Face face in faces) {
+      final double? leftEyeOpenProbability = face.leftEyeOpenProbability;
+      final double? rightEyeOpenProbability = face.rightEyeOpenProbability;
+
+      if (leftEyeOpenProbability != null && rightEyeOpenProbability != null) {
+        print('Left eye open probability: $leftEyeOpenProbability');
+        print('Right eye open probability: $rightEyeOpenProbability');
+
+        if (leftEyeOpenProbability <= 0.6 && rightEyeOpenProbability <= 0.6) {
+          print('Both eyes are likely closed or partially closed. You should take a break!');
+        } else {
+          print('Eyes are open and active.');
+        }
+      } else {
+        print('Eye open probability information not available');
+      }
+    
+    }  }
   }
 
 Future<void> main() async {
