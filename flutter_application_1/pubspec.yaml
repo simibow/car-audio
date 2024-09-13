@@ -39,7 +39,6 @@ dependencies:
   google_ml_kit: ^0.18.0 
   permission_handler: ^11.3.1
   image: ^4.2.0
-  seeso_flutter: ^1.0.4
 
 dev_dependencies:
   flutter_test:

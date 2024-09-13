@@ -408,14 +408,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.8"
-  seeso_flutter:
-    dependency: "direct main"
-    description:
-      name: seeso_flutter
-      sha256: a9b549d5b85e9cae29bb16ea5cab3d83e5e40292acfbd359970cbd1be9f1b86c
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.4"
   sky_engine:
     dependency: transitive
     description: flutter
