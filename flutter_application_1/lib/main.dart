@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
-
+import 'dart:async';
+import 'package:just_audio/just_audio.dart';
 
 void main() {
   runApp(const MyApp());
@@ -19,9 +20,6 @@ Future<Position> _determinePosition() async {
   // Test if location services are enabled.
   serviceEnabled = await Geolocator.isLocationServiceEnabled();
   if (!serviceEnabled) {
-    // Location services are not enabled don't continue
-    // accessing the position and request users of the 
-    // App to enable the location services.
     return Future.error('Location services are disabled.');
   }
 
@@ -29,11 +27,6 @@ Future<Position> _determinePosition() async {
   if (permission == LocationPermission.denied) {
     permission = await Geolocator.requestPermission();
     if (permission == LocationPermission.denied) {
-      // Permissions are denied, next time you could try
-      // requesting permissions again (this is also where
-      // Android's shouldShowRequestPermissionRationale 
-      // returned true. According to Android guidelines
-      // your App should show an explanatory UI now.
       return Future.error('Location permissions are denied');
     }
   }
@@ -92,75 +85,129 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   
   double? elevation;
-  Position? currentPosition;
+  Position? _currentPosition;
+  StreamSubscription<Position>? _positionStreamSubscription;
+  late AudioPlayer _audioPlayer;
 
-  Future<void> _getLocationAndElevation() async {
-    try {
-      print("Getting location...");
-      // Get the current position of the device
-      Position position = await _determinePosition();
-      print("Location fetched: Lat=${position.latitude}, Lon=${position.longitude}");
-
-      // Use the latitude and longitude from the current position to get the elevation
-      double? currentElevation = await getElevation(position.latitude, position.longitude);
-      print("Elevation fetched: $currentElevation");
-
-      // Update the state with the position and elevation
-      setState(() {
-        currentPosition = position;
-        elevation = currentElevation;
-      });
-    } catch (error) {
-      print("Error occurred in getLocationAndElevation: $error");
-      setState(() {
-        elevation = null;
-      });
-    }
-  }
 
   @override
   void initState() {
     super.initState();
     // Fetch the location and elevation data when the widget is initialized
-    _getLocationAndElevation();
+    _startLocationUpdates();
+    _audioPlayer = AudioPlayer()..setAsset('assets/audio/Stromae - Papaoutai Instrumental.mp3');
+  }
+
+  @override
+  void dispose() {
+    _positionStreamSubscription?.cancel();
+    _audioPlayer.dispose();
+    super.dispose();
+  }
+
+  void _startLocationUpdates() {
+    final LocationSettings locationSettings = LocationSettings(
+      accuracy: LocationAccuracy.high,
+      distanceFilter: 50, // every 50 meters the location will update
+    );
+
+    _positionStreamSubscription = Geolocator.getPositionStream(locationSettings: locationSettings).listen(
+      (Position? position) async {
+        if (position != null) {
+          print('Location fetched: Lat=${position.latitude}, Lon=${position.longitude}');
+          double? currentElevation = await getElevation(position.latitude, position.longitude);
+          print('Elevation fetched: $currentElevation');
+
+          setState(() {
+            _currentPosition = position;
+            elevation = currentElevation;
+          });
+        }
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    // change the background color based on the elevation
+    Color backgroundColor = Colors.purple; // default
+    if (elevation != null && elevation! > 20) {
+      backgroundColor = Colors.red;
+    }
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
-      // body: FutureBuilder<double?>(
-      //   // gets the elevation for a location in Eindhoven
-      //   future: getElevation(), // 51.469999070585565, 5.424758298853781
-      //   builder: (context, snapshot) {
-      //     if (snapshot.connectionState == ConnectionState.waiting) {
-      //       return CircularProgressIndicator();
-      //     } else if (snapshot.hasData) {
-      //       return Text("Elevation: ${snapshot.data} meters");
-      //     } else {
-      //       return Text("Error fetching elevation data");
-      //     }
-      //   },
-      // ),
-      body: Center(
-        child: currentPosition == null
-            ? CircularProgressIndicator() // Show loading indicator while fetching location
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (currentPosition != null)
-                    Text(
-                        "Current Position: \nLatitude: ${currentPosition!.latitude}, \nLongitude: ${currentPosition!.longitude}"),
-                  if (elevation != null)
-                    Text("Elevation: ${elevation} meters"),
-                  if (elevation == null && currentPosition != null)
-                    Text("Error fetching elevation data"),
-                ],
-              ),
+      body: Container(
+        color: backgroundColor, // change the background color dynamically based on elevation
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _currentPosition == null
+                  ? CircularProgressIndicator() // Show loading indicator while fetching location
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (_currentPosition != null)
+                          Text(
+                              "Current Position: \nLatitude: ${_currentPosition!.latitude}, \nLongitude: ${_currentPosition!.longitude}"),
+                        if (elevation != null)
+                          Text("Elevation: ${elevation} meters"),
+                        if (elevation == null && _currentPosition != null)
+                          Text("Error fetching elevation data"),
+                      ],
+                    ),
+                    Controls(audioPlayer: _audioPlayer),
+            ],
+          ),
+                // Controls(audioPlayer: _audioPlayer),
+                // ]
+        ),
       ),
+    );
+  }
+}
+
+class Controls extends StatelessWidget {
+  const Controls({
+    super.key,
+    required this.audioPlayer,
+  });
+
+  final AudioPlayer audioPlayer;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<PlayerState>(
+      stream: audioPlayer.playerStateStream,
+      builder: (context, snapshot) {
+        final playerState = snapshot.data;
+        final processingState = playerState?.processingState;
+        final playing = playerState?.playing;
+        if (!(playing ?? false)) {
+          return IconButton(
+            onPressed: audioPlayer.play,
+            iconSize: 80,
+            color: Colors.white,
+            icon: const Icon(Icons.play_arrow_rounded),
+          );
+        }
+        else if (processingState != ProcessingState.completed) {
+          return IconButton(
+            onPressed: audioPlayer.pause,
+            iconSize: 80,
+            color: Colors.white,
+            icon: const Icon(Icons.pause_rounded),
+          );
+        }
+        return const Icon(
+          Icons.play_arrow_rounded,
+          size: 80,
+          color: Colors.white,
+        );
+      }
     );
   }
 }
