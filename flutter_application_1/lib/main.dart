@@ -116,6 +116,19 @@ class VolumeController {
       }
     });
   }
+
+  Future<void> setMediaVolume(int percentage) async {
+    try {
+      print("Attempting to set media volume to $percentage%");
+      await _channel.invokeMethod('setMediaVolume', {'percentage': percentage});
+      print("Volume set request sent successfully.");
+    } on PlatformException catch (e) {
+      print("Failed to set volume: '${e.message}'.");
+    }
+    catch (e) {
+      print("An unexpected error occurred in setMediaVolume: ${e.toString()}");
+    }
+  }
 }
 
 class _MyHomePageState extends State<MyHomePage> {
@@ -238,11 +251,13 @@ class _MyHomePageState extends State<MyHomePage> {
             // set volume based on elevation
             if (currentElevation > 20) {
               print('Lowering volume to 20%');
-              _audioPlayer.setVolume(0.2); // reduce volume to 20% if the area is high -> dangerous
+              //_audioPlayer.setVolume(0.2); // reduce volume to 20% if the area is high -> dangerous
+              _volumeController.setMediaVolume(20);
             }
             else{
-              print('Setting volume back to 100%');
-              _audioPlayer.setVolume(1.0); // set to normal volume in safe zones
+              print('Setting volume to 80%');
+              //_audioPlayer.setVolume(1.0); // set to normal volume in safe zones
+              _volumeController.setMediaVolume(80);
             }
           }
 

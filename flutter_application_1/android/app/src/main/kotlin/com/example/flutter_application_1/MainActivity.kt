@@ -23,6 +23,11 @@ class MainActivity : FlutterActivity() {
                     val volume = getMediaVolumePercentage()
                     result.success(volume)
                 }
+                "setMediaVolume" -> {
+                    val percentage = call.argument<Int>("percentage") ?: 100
+                    setMediaVolume(percentage)
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -51,6 +56,14 @@ class MainActivity : FlutterActivity() {
         val currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
         val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
         return ((currentVolume / maxVolume.toFloat()) * 100).toInt()
+    }
+
+    // Function to set media volume
+    private fun setMediaVolume(percentage: Int) {
+        val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val volume = (percentage / 100.0 * maxVolume).toInt()
+        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, volume, AudioManager.FLAG_SHOW_UI)
     }
 }
 
