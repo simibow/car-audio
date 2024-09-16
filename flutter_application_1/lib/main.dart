@@ -5,6 +5,8 @@ import 'package:geolocator/geolocator.dart';
 import 'dart:async';
 import 'package:just_audio/just_audio.dart';
 import 'package:audio_service/audio_service.dart';
+import 'volume_utils.dart';
+import 'package:flutter/services.dart';
 
 void main() {
   runApp(const MyApp());
@@ -83,14 +85,50 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
+class VolumeController {
+  static const MethodChannel _channel = MethodChannel('com.example.volume');
+
+  VolumeController() {
+    _channel.setMethodCallHandler((MethodCall call) async {
+      if (call.method == 'volumeChanged') {
+        int volume = call.arguments;
+        // Handle volume change
+        print('Volume changed: $volume');
+      }
+    });
+  }
+
+  Future<int> getVolume() async {
+    try {
+      final int volume = await _channel.invokeMethod('getMediaVolume');
+      return volume;
+    } catch (e) {
+      print("Failed to get volume: '${e.toString()}'");
+      return -1;
+    }
+  }
+
+  void listenForVolumeChanges(Function(int) onVolumeChanged) {
+    _channel.setMethodCallHandler((MethodCall call) async {
+      if (call.method == 'volumeChanged') {
+        final int volume = call.arguments as int;
+        onVolumeChanged(volume);
+      }
+    });
+  }
+}
+
 class _MyHomePageState extends State<MyHomePage> {
   
+  // initialize variables
   double? elevation;
   Position? _currentPosition;
   StreamSubscription<Position>? _positionStreamSubscription;
   late AudioPlayer _audioPlayer;
   Duration? _totalAudioDuration;
   Duration _currentAudioPosition = Duration.zero;
+  int _currentVolume = 0;
+  late VolumeController _volumeController;
   final _playlist = ConcatenatingAudioSource(
     children: [
       AudioSource.asset(
@@ -112,7 +150,7 @@ class _MyHomePageState extends State<MyHomePage> {
         await _audioPlayer.setLoopMode(LoopMode.off);
 
         // Initialize the playlist and load it into the player
-        print('Setting audio source...');
+        //print('Setting audio source...');
         await _audioPlayer.setAudioSource(_playlist);
         print('Audio source set successfully');
       } catch (e) {
@@ -123,24 +161,42 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void initState() {
     super.initState();
+    // Create an instance of VolumeController
+    _volumeController = VolumeController(); 
+    // Listen for volume changes
+    _volumeController.listenForVolumeChanges((volume) {
+      setState(() {
+        _currentVolume = volume;
+      });
+    });
+    Future<void> _getVolume() async {
+      int volume = await _volumeController.getVolume();
+      setState(() {
+        _currentVolume = volume;
+      });
+    }
+    // Get the initial volume
+    _getVolume();
     // Fetch the location and elevation data when the widget is initialized
     _startLocationUpdates();
     _audioPlayer = AudioPlayer();
-    print('Initializing playlist...');
+    //print('Initializing playlist...');
     _initPlaylist().then((_) {
-      print('Playlist initialized');
+      //print('Playlist initialized');
+      _printCurrentMediaVolume();
     });
 
     // listen for updates in the audio timestamp
     _audioPlayer.durationStream.listen((duration) {
-      print('Total duration updated: $duration');
+      //print('Total duration updated: $duration');
       setState(() {
         _totalAudioDuration = duration;
+        _printCurrentMediaVolume();
       });
     });
 
     _audioPlayer.positionStream.listen((position) {
-      print('Current position updated: $position');
+      //print('Current position updated: $position');
       setState(() {
         _currentAudioPosition = position;
       });
@@ -148,9 +204,9 @@ class _MyHomePageState extends State<MyHomePage> {
 
       // Listen for when a track completes and move to the next one
     _audioPlayer.processingStateStream.listen((state) {
-      print('Processing state: $state');
+      //print('Processing state: $state');
       if (state == ProcessingState.completed) {
-        print('Track completed, moving to the next track');
+        //print('Track completed, moving to the next track');
         _audioPlayer.seekToNext(); // Automatically move to the next track
       }
     });
@@ -181,9 +237,11 @@ class _MyHomePageState extends State<MyHomePage> {
           if (currentElevation != null) {
             // set volume based on elevation
             if (currentElevation > 20) {
+              print('Lowering volume to 20%');
               _audioPlayer.setVolume(0.2); // reduce volume to 20% if the area is high -> dangerous
             }
             else{
+              print('Setting volume back to 100%');
               _audioPlayer.setVolume(1.0); // set to normal volume in safe zones
             }
           }
@@ -294,6 +352,8 @@ class _MyHomePageState extends State<MyHomePage> {
 
                     // display the play and pause audio controls
                     Controls(audioPlayer: _audioPlayer),
+
+                    Text('Current Volume: $_currentVolume'),
             ],
           ),
         ),
@@ -301,6 +361,12 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 }
+
+void _printCurrentMediaVolume() async {
+  final volume = await VolumeUtils.getMediaVolume();
+  print('Current media volume: $volume');
+}
+
 
 
 // class for the audio player controls
