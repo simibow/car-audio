@@ -29,21 +29,23 @@ class _MyWidgetState extends State<MyWidget> {
   }
 
   void _listen() async {
-    if (!_isListening) {
+    if (!_isListening) { // checks if it's not currently listening
       bool available = await _speech.initialize();
+
       if (available) {
-        setState(() => _isListening = true);
+        setState(() => _isListening = true); // If speech available then start listening
         _speech.listen(
           onResult: (result) {
             setState(() {
-              _text = result.recognizedWords;
+              _text = result.recognizedWords; // The speech is then printed in the same text field
             });
           },
         );
       }
     } else {
-      setState(() => _isListening = false);
-      _speech.stop();
+      setState(() => _isListening = false); // Stop listening
+      _text = "Press the button to start speaking"; // Revert it back to the hint text
+      _speech.stop(); 
     }
   }
 
@@ -52,24 +54,25 @@ class _MyWidgetState extends State<MyWidget> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Speech to Text Example'),
+        title: Text('THE APP'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: <Widget>[
             TextField(
-              controller: TextEditingController(text: _text),
+              controller: TextEditingController(text: _text), // Display what is being said, being updated all the time
               maxLines: null,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                hintText: 'Speech-to-text output will appear here', // Display what is being said
+                // hintText: 'Speech-to-text output will appear here',
               ),
             ),
             SizedBox(height: 20),
+
             ElevatedButton(
               onPressed: _listen,
-              child: Text(_isListening ? 'Stop Listening' : 'Start Listening'),
+              child: Text(_isListening ? 'Stop Listening' : 'Start Listening'), // Depending on whether the microphone is working or not, different text is displayed in the button
             ),
           ],
         ),
