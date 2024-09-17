@@ -70,7 +70,7 @@ class _WarningScreenState extends State<WarningScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _audioPlayer.dispose(); // Dispose the audio player to free resources
+    _audioPlayer.dispose(); // Stop the sound
     super.dispose();
   }
 
