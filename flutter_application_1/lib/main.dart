@@ -28,7 +28,7 @@ Future<void> detectFaces(XFile imageFile) async {
             final double? leftEyeOpenProbability = face.leftEyeOpenProbability;
             final double? rightEyeOpenProbability = face.rightEyeOpenProbability;
 
-            if (leftEyeOpenProbability != null && rightEyeOpenProbability != null) {
+            if (leftEyeOpenProbability != null && rightEyeOpenProbability != null) { // If both probs are available
               print('Left eye open probability: $leftEyeOpenProbability'); // Printing the data just for extra info
               print('Right eye open probability: $rightEyeOpenProbability');
 
