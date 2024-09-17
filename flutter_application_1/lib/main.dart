@@ -42,10 +42,12 @@ class _WarningScreenState extends State<WarningScreen> {
   void _startTimer() {
     _timer?.cancel(); // Cancel any existing timers
     _timer = Timer.periodic(Duration(seconds: 4), (timer) {
-      setState(() {
+      if (!_showWarning) { // If the warning is showing, don't keep printing new warning in the console (pause timer)
+        setState(() {
         _showWarning = true;
         print('Warning printed');
       });
+      };
     });
   }
 
