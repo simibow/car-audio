@@ -7,6 +7,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:audio_service/audio_service.dart';
 import 'volume_utils.dart';
 import 'package:flutter/services.dart';
+import 'home_page_test.dart';
 
 void main() {
   runApp(const MyApp());
@@ -142,6 +143,10 @@ class _MyHomePageState extends State<MyHomePage> {
   Duration _currentAudioPosition = Duration.zero;
   int _currentVolume = 0;
   late VolumeController _volumeController;
+  // speed detection related vars
+  bool _isDriveModeDisabled = true;
+  IconData _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons'); // the icon to be displayed that indicates the mode
+  double speedInKmPerHour = 0.0;
   final _playlist = ConcatenatingAudioSource(
     children: [
       AudioSource.asset(
@@ -237,7 +242,7 @@ class _MyHomePageState extends State<MyHomePage> {
   void _startLocationUpdates() {
     final LocationSettings locationSettings = LocationSettings(
       accuracy: LocationAccuracy.high,
-      distanceFilter: 50, // every 50 meters the location will update
+      distanceFilter: 10, // every 50 meters the location will update
     );
 
     _positionStreamSubscription = Geolocator.getPositionStream(locationSettings: locationSettings).listen(
@@ -246,6 +251,21 @@ class _MyHomePageState extends State<MyHomePage> {
           print('Location fetched: Lat=${position.latitude}, Lon=${position.longitude}');
           double? currentElevation = await getElevation(position.latitude, position.longitude);
           print('Elevation fetched: $currentElevation');
+
+          // get the speed at which the device is moving
+          double speedInMetersPerSecond = position.speed; // Speed in meters per second
+          speedInKmPerHour = speedInMetersPerSecond * 3.6; // Convert to km/h
+
+          if (speedInKmPerHour > 5) {
+            print('The device is moving faster than 5 km/h');
+            _isDriveModeDisabled = false; // enter drive mode
+            _iconMode = IconData(0xe1d7, fontFamily: 'MaterialIcons');
+            // You can perform actions here when the speed exceeds 5 km/h
+          } else {
+            print('The device is moving slower than 5 km/h');
+            _isDriveModeDisabled = true; // enter drive mode
+            _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons');
+          }
 
           if (currentElevation != null) {
             // set volume based on elevation
@@ -369,6 +389,39 @@ class _MyHomePageState extends State<MyHomePage> {
                     Controls(audioPlayer: _audioPlayer),
 
                     Text('Current Volume: $_currentVolume'),
+
+                    Text(
+                      'Current speed: ${speedInKmPerHour.toStringAsFixed(2)} km/h'
+                    ),
+
+                    Row(
+                      children: [
+                        Text('Mode: '),
+
+                        Icon(
+                          _iconMode,
+                          size: 80.0,
+                          color: Colors.black,
+                        )
+                      ],
+                    ),
+
+                    // mock button to the home page to test the drive mode detection
+                    SizedBox(
+                      width: 200,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: _isDriveModeDisabled
+                         ? () {
+                          Navigator.push(
+                            context, 
+                            MaterialPageRoute(builder: (context) => HomePageTest())
+                          );
+                        }
+                        : null, // if drive mode is enabled, disable the button
+                        child: Text('Home')
+                      )
+                    )
             ],
           ),
         ),
