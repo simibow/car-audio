@@ -1,7 +1,9 @@
 allprojects {
     repositories {
         google()
-        mavenCentral()
+        mavenCentral(
+            // url "https://seeso.jfrog.io/artifactory/visualcamp-seeso-android-gradle-release/"
+        )
     }
 }
 
