@@ -6,6 +6,7 @@ import 'package:audioplayers/audioplayers.dart';
 // import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
 import 'dart:io';
+import 'main.dart';
 
 void main() {
   runApp(
@@ -63,7 +64,7 @@ class MyWidget extends StatelessWidget {
                 ),
               ),
               child: Padding(
-                padding: const EdgeInsets.only(left: 25.0),
+                padding: const EdgeInsets.only(left: 15.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -282,7 +283,6 @@ class _WarningScreenState extends State<WarningScreen> {
                     borderRadius: BorderRadius.circular(12.0),
                   ),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         'Warning: TAKE A BREAK. You have been driving for more than 6 hours.',
