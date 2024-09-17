@@ -2,11 +2,10 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:google_ml_kit/google_ml_kit.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:audioplayers/audioplayers.dart';
 // import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
 import 'dart:io';
-
-
 void main() {
   runApp(MyApp());
 }
@@ -31,6 +30,7 @@ class WarningScreen extends StatefulWidget {
 class _WarningScreenState extends State<WarningScreen> {
   bool _showWarning = false; // At first don't display the warning container
   Timer? _timer;
+  AudioPlayer _audioPlayer = AudioPlayer(); // Initialize the AudioPlayer for the alert
 
   @override
   void initState() {
@@ -45,10 +45,16 @@ class _WarningScreenState extends State<WarningScreen> {
       if (!_showWarning) { // If the warning is showing, don't keep printing new warning in the console (pause timer)
         setState(() {
         _showWarning = true;
+        _playAlertSound(); // Play the alert sound
         print('Warning printed');
       });
       };
     });
+  }
+
+    // Play the alert sound
+  Future<void> _playAlertSound() async {
+    await _audioPlayer.play(AssetSource('assets/alert.mp3')); 
   }
 
 // Function to turn off the warning when the "OK" button is pressed
@@ -64,6 +70,7 @@ class _WarningScreenState extends State<WarningScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _audioPlayer.dispose(); // Dispose the audio player to free resources
     super.dispose();
   }
 
