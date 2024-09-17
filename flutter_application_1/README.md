@@ -28,6 +28,10 @@ Ideally, the app would detect how long the driver has been driving (check engine
 
 ### VOLUME CHANGE BASED ON ELEVATION (DANGER MODE)
 
+### SPEECH TO TEXT
+
+Voice commands are an important feature in our app. Currently on button click the microphone is listening to the voice of the user and stops when button is clicked again.
+
 
 ## Dependencies used 
 
