@@ -71,43 +71,101 @@ class _WarningScreenState extends State<WarningScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('THE APP'), // Design to be adjusted
+    return SafeArea(
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false, // Hide the debug tag
+      theme: ThemeData(
+        fontFamily: 'Inter',
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Streamer',
-              style: TextStyle(fontSize: 18),
+      home: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          centerTitle: true, // Center the title
+          title: const Text(
+            'THE APP',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
             ),
-            SizedBox(height: 20),
-            _showWarning // When the function is triggered display this 
-                ? Container(
-                    padding: EdgeInsets.all(16),
-                    color: Colors.purple.shade800,
-                    child: Column(
-                      children: [
-                        Text(
-                          'Warning: TAKE A BREAK. You have been driving for more than 6 hours.',
-                          style: TextStyle(color: Colors.white, fontSize: 16),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: 10),
-
-                        ElevatedButton(
-                          onPressed: _dismissWarning, // Button to close the warning
-                          child: Text('OK'),
-                        ),
-                      ],
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.settings, color: Colors.white),
+              onPressed: () {
+                // Navigation logic goes here
+                // Example:
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(builder: (context) => SettingsPage()),
+                // );
+              },
+            ),
+          ],
+        ),
+      body: Stack(
+          children: [
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Streamer',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Colors.white,
                     ),
-                  )
-                : Container(), // Empty container when no warning is shown
+                  ),
+                  Text(
+                    'Blablabla',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(height: 20),
+                ],
+              ),
+            
+            if (_showWarning) ...[ // If the warning is displayed we want to darken the background
+              // Dark transparent overlay
+              Positioned.fill(
+                child: Container(
+                  color: Colors.black.withOpacity(0.5), // Dark overlay with opacity
+                ),
+              ),
+              // Warning box
+              Center(
+                child: Container(
+                  margin: EdgeInsets.all(24),
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.purple.shade800, // Warning background color
+                    borderRadius: BorderRadius.circular(12.0),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Warning: TAKE A BREAK. You have been driving for more than 6 hours.',
+                        style: TextStyle(color: Colors.white, fontSize: 16),
+                        textAlign: TextAlign.center,
+                      ),
+
+                      SizedBox(height: 10),
+
+                      ElevatedButton(
+                        onPressed: _dismissWarning, // Button to close the warning
+                        child: Text('OK'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ]
           ],
         ),
       ),
-    );
-  }
-}
+    ),
+  );
+}}
