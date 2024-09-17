@@ -54,7 +54,7 @@ class _WarningScreenState extends State<WarningScreen> {
 
     // Play the alert sound
   Future<void> _playAlertSound() async {
-    await _audioPlayer.play(AssetSource('assets/alert.mp3')); 
+    await _audioPlayer.play(AssetSource('alert.mp3')); 
   }
 
 // Function to turn off the warning when the "OK" button is pressed
