@@ -38,6 +38,7 @@ class _MyWidgetState extends State<MyWidget> {
           onResult: (result) {
             setState(() {
               _text = result.recognizedWords; // The speech is then printed in the same text field
+              _handleVoiceCommand(_text); // Recognize prompts
             });
           },
         );
@@ -47,6 +48,32 @@ class _MyWidgetState extends State<MyWidget> {
       _text = "Press the button to start speaking"; // Revert it back to the hint text
       _speech.stop(); 
     }
+  }
+
+    // Recognize and handle specific voice commands with specific prompts
+  void _handleVoiceCommand(String command) {
+    if (command.toLowerCase() == "play next song") {
+      _playNextSong(); // If the certain command is given then perform function
+    } 
+    else if (command.toLowerCase() == "pause the song") {
+      _pauseSong();
+    } 
+    else if (command.toLowerCase() == "play previous song") {
+      _playPreviousSong();
+    }
+    else {
+      print("Unrecognized command: $command");  // If nothing recognized
+    }
+  }
+
+  void _playNextSong() { 
+    print("Playing next song..."); // Might add functionality after, for now just printing (to know that the prompt was recognized)
+  }
+  void _playPreviousSong() {
+    print("Playing previous song..");
+  }
+  void _pauseSong() {
+    print("Pausing the song...");
   }
 
 // Build the UI
