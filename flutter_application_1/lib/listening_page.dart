@@ -151,7 +151,10 @@ _audioPlayer.sequenceStateStream.listen((sequenceState) {
           }
         }
       }
-    });});}
+    }
+    );
+  }
+);}
 
 
   @override
