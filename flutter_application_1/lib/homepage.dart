@@ -300,7 +300,7 @@ class _WarningScreenState extends State<WarningScreen> {
               ),
             ],
           )
-        : SizedBox.shrink(); // Display nothing if no warning
+        : SizedBox.shrink(); // Display nothing if no warning, id statement
   }
 }
 
