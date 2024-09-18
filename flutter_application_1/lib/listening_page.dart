@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+// import 'dart:convert';
+// import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
 import 'dart:async';
 import 'package:just_audio/just_audio.dart';
-import 'package:audio_service/audio_service.dart';
+// import 'package:audio_service/audio_service.dart';
 import 'package:flutter/services.dart';
 import 'home_page_test.dart';
+import 'package:mesh_gradient/mesh_gradient.dart';
 // import modules
 import 'volume_utils.dart';
 import 'audio_controls.dart';
@@ -51,7 +52,6 @@ class _ListeningPageState extends State<ListeningPage> {
     ],
   );
 
-  // to add
   Future<void> _initPlaylist() async {
       try {
         // Set LoopMode to `off`
@@ -191,131 +191,297 @@ class _ListeningPageState extends State<ListeningPage> {
   @override
   Widget build(BuildContext context) {
     // change the background color based on the elevation
-    Color backgroundColor = Colors.purple; // default
-    if (elevation != null && elevation! > 20) {
-      backgroundColor = Colors.red;
-    }
+    //Color backgroundColor = Colors.purple; // default
+    // if (elevation != null && elevation! > 20) {
+    //   backgroundColor = Colors.red;
+    // }
+    // Define gradient points based on the elevation
+    List<MeshGradientPoint> gradientPoints = elevation != null && elevation! > 20
+      ? [
+        // Red-toned gradient for high elevation
+        MeshGradientPoint(
+          position: const Offset(0.2, 0.6),
+          color: const Color(0xFF250902),
+        ),
+        MeshGradientPoint(
+          position: const Offset(0.4, 0.5),
+          color: const Color(0xFF38040E),
+        ),
+        MeshGradientPoint(
+          position: const Offset(0.7, 0.4),
+          color: const Color(0XFF640D14),
+        ),
+        MeshGradientPoint(
+          position: const Offset(0.4, 0.9),
+          color: const Color(0xFF800E13),
+        ),
+        ]
+      : [
+        // Default gradient
+        MeshGradientPoint(
+          position: const Offset(0.2, 0.6),
+          color: const Color(0xFF11001C),
+        ),
+        MeshGradientPoint(
+          position: const Offset(0.4, 0.5),
+          color: const Color(0xFF190028),
+        ),
+        MeshGradientPoint(
+          position: const Offset(0.7, 0.4),
+          color: const Color(0xFF220135),
+        ),
+        MeshGradientPoint(
+          position: const Offset(0.4, 0.9),
+          color: const Color(0xFF32004F),
+        ),
+        ];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
-      body: Container(
-        color: backgroundColor, // change the background color dynamically based on elevation
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              
-              _currentPosition == null
-                  ? CircularProgressIndicator() // Show loading indicator while fetching location
-                  : Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (_currentPosition != null)
-                          Text(
-                              "Current Position: \nLatitude: ${_currentPosition!.latitude}, \nLongitude: ${_currentPosition!.longitude}"),
-                        if (elevation != null)
-                          Text("Elevation: ${elevation} meters"),
-                        if (elevation == null && _currentPosition != null)
-                          Text("Error fetching elevation data"),
-                      ],
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    StreamBuilder<SequenceState?>(
-                      stream: _audioPlayer.sequenceStateStream,
-                      builder: (context, snapshot) {
-                        final state = snapshot.data;
-                        if (state == null) {
-                          print('SequenceState is null');
-                          return const SizedBox(); // no track loaded
-                        }
-                        
-                        if (state?.sequence.isEmpty ?? true) {
-                          print('Sequence is empty');
-                          return const SizedBox(); // no songs in playlist
-                        }
-                        final currentSource = state.currentSource;
-                        if (currentSource == null) {
-                          print('No current source available');
-                          return const Text('No source available');
-                        }
-                        if (currentSource?.tag == null || currentSource!.tag is! Map<String, dynamic>) {
-                          // if no tag or invalid formatting display a message
-                          return const Text(
-                            'No title available',
-                            style: TextStyle(
+      body: Stack(
+        children: [
+          // mesh gradient background
+          Positioned.fill(
+            child: MeshGradient(
+              points: gradientPoints,
+              options: MeshGradientOptions(),
+            ),
+          ),
+          // page content
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                
+                _currentPosition == null
+                    ? CircularProgressIndicator() // Show loading indicator while fetching location
+                    : Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (_currentPosition != null)
+                            Text(
+                                "Current Position: \nLatitude: ${_currentPosition!.latitude}, \nLongitude: ${_currentPosition!.longitude}"),
+                          if (elevation != null)
+                            Text("Elevation: ${elevation} meters"),
+                          if (elevation == null && _currentPosition != null)
+                            Text("Error fetching elevation data"),
+                        ],
+                      ),
+        
+                      const SizedBox(height: 20),
+        
+                      StreamBuilder<SequenceState?>(
+                        stream: _audioPlayer.sequenceStateStream,
+                        builder: (context, snapshot) {
+                          final state = snapshot.data;
+                          if (state == null) {
+                            print('SequenceState is null');
+                            return const SizedBox(); // no track loaded
+                          }
+                          
+                          if (state?.sequence.isEmpty ?? true) {
+                            print('Sequence is empty');
+                            return const SizedBox(); // no songs in playlist
+                          }
+                          final currentSource = state.currentSource;
+                          if (currentSource == null) {
+                            print('No current source available');
+                            return const Text('No source available');
+                          }
+                          if (currentSource?.tag == null || currentSource!.tag is! Map<String, dynamic>) {
+                            // if no tag or invalid formatting display a message
+                            return const Text(
+                              'No title available',
+                              style: TextStyle(
+                                fontSize: 24,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            );
+                          }
+        
+                          // get title from tag
+                          final title = (currentSource!.tag as Map<String, dynamic>)['title'] as String;
+                          return Text(
+                            title,
+                            style: const TextStyle(
                               fontSize: 24,
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
                             ),
+                            textAlign: TextAlign.center,
                           );
-                        }
-
-                        // get title from tag
-                        final title = (currentSource!.tag as Map<String, dynamic>)['title'] as String;
-                        return Text(
-                          title,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        );
-                      },
-                    ),
-                    // display the timestamp in the audio and its total duration
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text(
-                        '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
-                        style: TextStyle(fontSize: 18, color: Colors.white),
+                        },
                       ),
-                    ),
-
-                    // display the play and pause audio controls
-                    Controls(audioPlayer: _audioPlayer),
-
-                    Text('Current Volume: $_currentVolume'),
-
-                    Text(
-                      'Current speed: ${speedInKmPerHour.toStringAsFixed(2)} km/h'
-                    ),
-
-                    Row(
-                      children: [
-                        Text('Mode: '),
-
-                        Icon(
-                          _iconMode,
-                          size: 80.0,
-                          color: Colors.black,
+                      // display the timestamp in the audio and its total duration
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(
+                          '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
+                          style: TextStyle(fontSize: 18, color: Colors.white),
+                        ),
+                      ),
+        
+                      // display the play and pause audio controls
+                      Controls(audioPlayer: _audioPlayer),
+        
+                      Text('Current Volume: $_currentVolume'),
+        
+                      Text(
+                        'Current speed: ${speedInKmPerHour.toStringAsFixed(2)} km/h'
+                      ),
+        
+                      Row(
+                        children: [
+                          Text('Mode: '),
+        
+                          Icon(
+                            _iconMode,
+                            size: 80.0,
+                            color: Colors.black,
+                          )
+                        ],
+                      ),
+        
+                      // mock button to the home page to test the drive mode detection
+                      SizedBox(
+                        width: 200,
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed: _isDriveModeDisabled
+                           ? () {
+                            Navigator.push(
+                              context, 
+                              MaterialPageRoute(builder: (context) => HomePageTest())
+                            );
+                          }
+                          : null, // if drive mode is enabled, disable the button
+                          child: Text('Home')
                         )
-                      ],
-                    ),
-
-                    // mock button to the home page to test the drive mode detection
-                    SizedBox(
-                      width: 200,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: _isDriveModeDisabled
-                         ? () {
-                          Navigator.push(
-                            context, 
-                            MaterialPageRoute(builder: (context) => HomePageTest())
-                          );
-                        }
-                        : null, // if drive mode is enabled, disable the button
-                        child: Text('Home')
                       )
-                    )
-            ],
-          ),
-        ),
+              ],
+            ),
+          )
+        ],
+        // ],Container(
+        //   // color: backgroundColor, // change the background color dynamically based on elevation        ),
+        //   child: Center(
+        //     child: Column(
+        //       mainAxisAlignment: MainAxisAlignment.center,
+        //       children: [
+                
+        //         _currentPosition == null
+        //             ? CircularProgressIndicator() // Show loading indicator while fetching location
+        //             : Column(
+        //                 mainAxisAlignment: MainAxisAlignment.center,
+        //                 children: [
+        //                   if (_currentPosition != null)
+        //                     Text(
+        //                         "Current Position: \nLatitude: ${_currentPosition!.latitude}, \nLongitude: ${_currentPosition!.longitude}"),
+        //                   if (elevation != null)
+        //                     Text("Elevation: ${elevation} meters"),
+        //                   if (elevation == null && _currentPosition != null)
+        //                     Text("Error fetching elevation data"),
+        //                 ],
+        //               ),
+        
+        //               const SizedBox(height: 20),
+        
+        //               StreamBuilder<SequenceState?>(
+        //                 stream: _audioPlayer.sequenceStateStream,
+        //                 builder: (context, snapshot) {
+        //                   final state = snapshot.data;
+        //                   if (state == null) {
+        //                     print('SequenceState is null');
+        //                     return const SizedBox(); // no track loaded
+        //                   }
+                          
+        //                   if (state?.sequence.isEmpty ?? true) {
+        //                     print('Sequence is empty');
+        //                     return const SizedBox(); // no songs in playlist
+        //                   }
+        //                   final currentSource = state.currentSource;
+        //                   if (currentSource == null) {
+        //                     print('No current source available');
+        //                     return const Text('No source available');
+        //                   }
+        //                   if (currentSource?.tag == null || currentSource!.tag is! Map<String, dynamic>) {
+        //                     // if no tag or invalid formatting display a message
+        //                     return const Text(
+        //                       'No title available',
+        //                       style: TextStyle(
+        //                         fontSize: 24,
+        //                         color: Colors.white,
+        //                         fontWeight: FontWeight.bold,
+        //                       ),
+        //                     );
+        //                   }
+        
+        //                   // get title from tag
+        //                   final title = (currentSource!.tag as Map<String, dynamic>)['title'] as String;
+        //                   return Text(
+        //                     title,
+        //                     style: const TextStyle(
+        //                       fontSize: 24,
+        //                       color: Colors.white,
+        //                       fontWeight: FontWeight.bold,
+        //                     ),
+        //                     textAlign: TextAlign.center,
+        //                   );
+        //                 },
+        //               ),
+        //               // display the timestamp in the audio and its total duration
+        //               Padding(
+        //                 padding: const EdgeInsets.all(8.0),
+        //                 child: Text(
+        //                   '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
+        //                   style: TextStyle(fontSize: 18, color: Colors.white),
+        //                 ),
+        //               ),
+        
+        //               // display the play and pause audio controls
+        //               Controls(audioPlayer: _audioPlayer),
+        
+        //               Text('Current Volume: $_currentVolume'),
+        
+        //               Text(
+        //                 'Current speed: ${speedInKmPerHour.toStringAsFixed(2)} km/h'
+        //               ),
+        
+        //               Row(
+        //                 children: [
+        //                   Text('Mode: '),
+        
+        //                   Icon(
+        //                     _iconMode,
+        //                     size: 80.0,
+        //                     color: Colors.black,
+        //                   )
+        //                 ],
+        //               ),
+        
+        //               // mock button to the home page to test the drive mode detection
+        //               SizedBox(
+        //                 width: 200,
+        //                 height: 50,
+        //                 child: ElevatedButton(
+        //                   onPressed: _isDriveModeDisabled
+        //                    ? () {
+        //                     Navigator.push(
+        //                       context, 
+        //                       MaterialPageRoute(builder: (context) => HomePageTest())
+        //                     );
+        //                   }
+        //                   : null, // if drive mode is enabled, disable the button
+        //                   child: Text('Home')
+        //                 )
+        //               )
+        //       ],
+        //     ),
+        //   ),
+        // ),
       ),
     );
   }
