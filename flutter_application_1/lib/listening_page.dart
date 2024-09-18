@@ -33,6 +33,8 @@ class _ListeningPageState extends State<ListeningPage> {
   Duration? _totalAudioDuration;
   Duration _currentAudioPosition = Duration.zero;
   int _currentVolume = 0;
+  bool isNightTime = false; //Required to disable some songs from playing at night time
+
   late VolumeController _volumeController;
   // speed detection related vars
   bool _isDriveModeDisabled = true;
@@ -42,11 +44,19 @@ class _ListeningPageState extends State<ListeningPage> {
     children: [
       AudioSource.asset(
         'assets/audio/Stromae - Papaoutai Instrumental.mp3',
-        tag: {'title': 'Papaoutai'},
+        tag: {'title': 'Papaoutai', 'type': 'upbeat'},
       ),
       AudioSource.asset(
         'assets/audio/c-minor-song.wav',
-        tag: {'title': 'C minor song'},
+        tag: {'title': 'C minor song', 'type': 'sad'},
+      ),
+      AudioSource.asset(
+        'assets/audio/eva.mp3',
+        tag: {'title': 'Wake me up', 'type': 'upbeat'},
+      ),
+      AudioSource.asset(
+        'assets/audio/sad.mp3',
+        tag: {'title': 'Skinny love', 'type': 'sad'},
       ),
     ],
   );
@@ -120,6 +130,12 @@ class _ListeningPageState extends State<ListeningPage> {
       }
     });
   }
+
+  bool _isNightTime() {
+  final now = DateTime.now();
+  final hour = now.hour;
+  return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
+}
 
 
 
