@@ -128,15 +128,30 @@ class _ListeningPageState extends State<ListeningPage> {
         //print('Track completed, moving to the next track');
         _audioPlayer.seekToNext(); // Automatically move to the next track
       }
-    });
-  }
 
-  bool _isNightTime() {
-  final now = DateTime.now();
-  final hour = now.hour;
-  return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
-}
+      bool _isNightTime() {
+      final now = DateTime.now();
+      final hour = now.hour;
+      return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
+    }
 
+_audioPlayer.sequenceStateStream.listen((sequenceState) {
+      if (sequenceState != null) {
+        final currentSource = sequenceState.currentSource;
+        final tag = currentSource?.tag as Map<String, dynamic>?;
+
+        if (tag != null) {
+          final songType = tag['type'];
+
+          if (songType == 'sad' && _isNightTime()) {
+            _audioPlayer.seekToNext(); // Skip the song if it's sad and nighttime
+          }
+          else {
+            print('its not night time');
+          }
+        }
+      }
+    });});}
 
 
   @override
