@@ -6,14 +6,14 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 // import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
-import 'speechText.dart';
+import 'circle.dart';
 import 'dart:io';
 
 void main() {
   runApp(
    MaterialApp(
       title: 'Landing page',
-      home: MyWidget(), // Main widget from speechText.dart
+      home: BeatingCircle(), // Main widget from speechText.dart
     ),
   );
 }
