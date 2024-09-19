@@ -115,8 +115,8 @@ class _ListeningPageState extends State<ListeningPage> {
     _audioPlayer.processingStateStream.listen((state) {
       //print('Processing state: $state');
       if (state == ProcessingState.completed) {
-        //print('Track completed, moving to the next track');
-        _audioPlayer.seekToNext(); // Automatically move to the next track
+        _audioPlayer.seekToNext(); // move to the next track when a song finishes
+        _audioPlayer.seek(Duration.zero, index: 0); // go back to the first song when the playlist ends
       }
     });
   }
@@ -124,9 +124,20 @@ class _ListeningPageState extends State<ListeningPage> {
   // Function to handle swipe gestures
   void _onHorizontalDragEnd(DragEndDetails details) {
     if (details.primaryVelocity == null) return; // Check if swipe velocity is null
+
+    // get the song index and length of playlist
+    final currentIndex = _audioPlayer.currentIndex;
+    final totalPlaylistSongs = _playlist.sequence.length;
+    
+    // on swipe from right to left
     if (details.primaryVelocity! < 0) {
-      // On swipe from right to left go to the next song
-      _audioPlayer.seekToNext();
+      // if it is the last song of the playlist, go to the first one
+      if (currentIndex == totalPlaylistSongs - 1) {
+        _audioPlayer.seek(Duration.zero, index: 0);
+      }
+      else { // otherwise go to the next song
+        _audioPlayer.seekToNext();
+      }
     } else if (details.primaryVelocity! > 0) {
       // On swipe from left to right go to previous song
       _audioPlayer.seekToPrevious();
@@ -315,7 +326,7 @@ class _ListeningPageState extends State<ListeningPage> {
             // page content
             Center(
               child: Column(
-                //mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 50),
@@ -419,7 +430,7 @@ class _ListeningPageState extends State<ListeningPage> {
                   
       
                   // display the play and pause audio controls
-                  Controls(audioPlayer: _audioPlayer),
+                  // Controls(audioPlayer: _audioPlayer),
       
                   // display the coords
                   _currentPosition == null
