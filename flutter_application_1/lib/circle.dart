@@ -13,18 +13,33 @@ class _BeatingCircleState extends State<BeatingCircle>
     with TickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _animation;
+  late final AnimationController _controllerSecond;
+  late final Animation<double> _animationSecond;
 
-  @override
+   @override
   void initState() {
     super.initState();
-    _controller = AnimationController( // Controls the behavior of the animaion
-      duration: const Duration(seconds: 1), // Duration faster/slower
-      vsync: this, // Synchronize with the screen refreshing
+    // First AnimationController and Animation
+    _controller = AnimationController(
+      duration: const Duration(seconds: 1),
+      vsync: this,
     )..repeat(reverse: true);
-   _animation = Tween<double>(begin: 1.0, end: 0.8).animate( // Shrink it only until like half , tween names the start and end values
+    _animation = Tween<double>(begin: 1.0, end: 0.8).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: Curves.fastOutSlowIn, //
+        curve: Curves.fastOutSlowIn,
+      ),
+    );
+
+    // Second AnimationController and Animation for extra design
+    _controllerSecond = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    )..repeat(reverse: true);
+    _animationSecond = Tween<double>(begin: 1.0, end: 1.2).animate(
+      CurvedAnimation(
+        parent: _controllerSecond,
+        curve: Curves.fastOutSlowIn,
       ),
     );
   }
@@ -32,6 +47,7 @@ class _BeatingCircleState extends State<BeatingCircle>
   @override
   void dispose() {
     _controller.dispose();
+    _controllerSecond.dispose();
     super.dispose();
   }
 
@@ -49,9 +65,9 @@ class _BeatingCircleState extends State<BeatingCircle>
         children: [
           ScaleTransition(
             scale: _animation,
-            child: Container( // First container is at the bottom
-              width: 400,
-              height: 400,
+            child: Container( // First container is at the bottom of the screen
+              width: 370,
+              height: 370,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.purple.shade900,
@@ -59,24 +75,24 @@ class _BeatingCircleState extends State<BeatingCircle>
             ),
           ),
           ScaleTransition(
-            scale: _animation,
+            scale: _animationSecond,
             child: Container(
-              width: 300,
-              height: 300,
+              width: 200,
+              height: 200,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.purple.shade600,
+                color: Colors.purple.shade600.withOpacity(0.7),
               ),
             ),
           ),
           ScaleTransition(
             scale: _animation,
             child: Container(
-              width: 250,
-              height: 250,
+              width: 100,
+              height: 100,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.purple.shade100,
+                color: Colors.purple.shade100.withOpacity(0.6),
               ),
             ),
           ),
