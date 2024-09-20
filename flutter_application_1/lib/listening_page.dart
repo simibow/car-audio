@@ -13,6 +13,7 @@ import 'volume_utils.dart';
 import 'audio_controls.dart';
 import 'volume_controller.dart';
 import 'location_utils.dart';
+import 'circle-animation.dart';
 
 
 class ListeningPage extends StatefulWidget {
@@ -27,9 +28,11 @@ class ListeningPage extends StatefulWidget {
 class _ListeningPageState extends State<ListeningPage> {
   
   // initialize variables
+  // elevation measuring related vars
   double? elevation;
   Position? _currentPosition;
   StreamSubscription<Position>? _positionStreamSubscription;
+  // audio player vars
   late AudioPlayer _audioPlayer;
   Duration? _totalAudioDuration;
   Duration _currentAudioPosition = Duration.zero;
@@ -39,6 +42,9 @@ class _ListeningPageState extends State<ListeningPage> {
   bool _isDriveModeDisabled = true;
   IconData _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons'); // the icon to be displayed that indicates the mode
   double speedInKmPerHour = 0.0;
+  // gesture detection vars
+  Offset? _dragStartPosition;
+  // specify the songs in the playlist
   final _playlist = ConcatenatingAudioSource(
     children: [
       AudioSource.asset(
@@ -121,9 +127,29 @@ class _ListeningPageState extends State<ListeningPage> {
     });
   }
 
+  void _onHorizontalDragStart(DragStartDetails details) {
+    // Store the starting position of the drag
+    _dragStartPosition = details.globalPosition;
+  }
   // Function to handle swipe gestures
   void _onHorizontalDragEnd(DragEndDetails details) {
-    if (details.primaryVelocity == null) return; // Check if swipe velocity is null
+    if (details.primaryVelocity == null || _dragStartPosition == null) return; // Check if swipe velocity is null
+
+    // Check if the drag started from near the left or right edges of the screen
+    final screenWidth = MediaQuery.of(context).size.width;
+    final startX = _dragStartPosition!.dx;
+
+    // Define edge regions
+    // horizontal drag is recognized if it starts from 30% of the screen edges
+    final edgeThreshold = screenWidth * 0.30;
+
+    if (startX > edgeThreshold && startX < screenWidth - edgeThreshold) {
+      // Ignore drags not starting near the left or right edges
+      return;
+    }
+
+    // Reset the drag start position after handling
+    _dragStartPosition = null;
 
     // get the song index and length of playlist
     final currentIndex = _audioPlayer.currentIndex;
@@ -226,94 +252,61 @@ class _ListeningPageState extends State<ListeningPage> {
     List<MeshGradientPoint> gradientPoints = elevation != null && elevation! > 20
       ? [
         // Red-toned gradient for high elevation
-        // specify the darkest tone
+        // black color on the edges
         MeshGradientPoint(
-          position: const Offset(0.4, 0.3),
-          color: const Color(0xFF170107), // ex color:  0xFF250902
-        ),
-        MeshGradientPoint(
-          position: const Offset(0.7, 0.4),
-          color: const Color(0xFF170107),
-        ),
-        // specify the second darkest tone
-        MeshGradientPoint(
-          position: const Offset(0.3, 0.5),
-          color: const Color(0xFF38040E),
-        ),
-        MeshGradientPoint(
-          position: const Offset(0.9, 0.6),
-          color: const Color(0xFF38040E),
-        ),
-
-        // // specify the second lightest tone that is further within
-        // MeshGradientPoint(
-        //   position: const Offset(0.4, 0.4),
-        //   color: const Color(0XFF640D14),
-        // ),
-        // MeshGradientPoint(
-        //   position: const Offset(0.6, 0.6),
-        //   color: const Color(0XFF640D14),
-        // ),
-        // MeshGradientPoint(
-        //   position: const Offset(0.6, 0.4),
-        //   color: const Color(0XFF640D14),
-        // ),
-        // MeshGradientPoint(
-        //   position: const Offset(0.4, 0.6),
-        //   color: const Color(0XFF640D14),
-        // ),
-
-        // specify the lightest tone
-        MeshGradientPoint(
-          position: const Offset(0.8, 1),
-          color: const Color(0xFF800E13),
+          position: const Offset(0.3, 0.3),
+          color: const Color(0xFF000000), // ex color:  0xFF170107, 0.4, 0.3
         ),
         MeshGradientPoint(
           position: const Offset(0.2, 0.9),
-          color: const Color(0xFF800E13),
+          color: const Color(0xFF000000), // 0xFF170107, 0.7, 0.4
         ),
-        
+        MeshGradientPoint(
+          position: const Offset(0.6, 0.4),
+          color: const Color(0xFF000000), // ex color:  0xFF170107, 0.4, 0.3
+        ),
+        MeshGradientPoint(
+          position: const Offset(0.7, 0.9),
+          color: const Color(0xFF000000), // 0xFF170107, 0.7, 0.4
+        ),
+        // red color in the off-center
+        MeshGradientPoint(
+          position: const Offset(0.5, 0.6),
+          color: const Color(0xFF170107), // 0xFF800E13, 0.2, 0.9
+        ),  
         ]
       : [
         // Default gradient for low elevation and null elevation
-        // specify the darkest tone
+        // black color on the edges
         MeshGradientPoint(
-          position: const Offset(0.4, 0.3),
-          color: const Color(0xFF11001C),
-        ),
-        // specify the second darkest tone
-        MeshGradientPoint(
-          position: const Offset(0.3, 0.5),
-          color: const Color(0xFF190028),
-        ),
-        MeshGradientPoint(
-          position: const Offset(0.9, 0.6),
-          color: const Color(0xFF190028),
-        ),
-        // MeshGradientPoint(
-        //   position: const Offset(0.4, 0.4),
-        //   color: const Color(0xFF220135),
-        // ),
-        // specify the lightest tone
-        MeshGradientPoint(
-          position: const Offset(0.8, 1),
-          color: const Color(0xFF32004F),
+          position: const Offset(0.3, 0.3),
+          color: const Color(0xFF000000), // ex color:  0xFF170107, 0.4, 0.3
         ),
         MeshGradientPoint(
           position: const Offset(0.2, 0.9),
-          color: const Color(0xFF32004F),
+          color: const Color(0xFF000000), // 0xFF170107, 0.7, 0.4
+        ),
+        MeshGradientPoint(
+          position: const Offset(0.6, 0.4),
+          color: const Color(0xFF000000), // ex color:  0xFF170107, 0.4, 0.3
+        ),
+        MeshGradientPoint(
+          position: const Offset(0.7, 0.9),
+          color: const Color(0xFF000000), // 0xFF170107, 0.7, 0.4
+        ),
+        // purple color in the off-center
+        MeshGradientPoint(
+          position: const Offset(0.5, 0.6),
+          color: const Color(0xFF190028), // 0xFF800E13, 0.2, 0.9
         ),
         ];
-    //var currentSource = null;
 
     return GestureDetector(
+      onHorizontalDragStart: _onHorizontalDragStart, // detect if swipe starts horizontally
       onHorizontalDragEnd: _onHorizontalDragEnd, // swipe gesture detection
       onDoubleTap: _onDoubleTap, // double tap gesture detection
       child: Scaffold(
-        // appBar: AppBar(
-        //   backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        //   title: Text(widget.title),
-        // ),
+        backgroundColor: Colors.black, // fallback color 
         body: Stack(
           children: [
             // mesh gradient background
@@ -327,13 +320,13 @@ class _ListeningPageState extends State<ListeningPage> {
             Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const SizedBox(height: 50),
                   Row(
                     children: [
       
-                      Expanded( // icon representing the volume level
+                      const Expanded( // icon representing the volume level
                         // flex: 1,
                         child: Icon(
                           Icons.volume_up,
@@ -396,7 +389,7 @@ class _ListeningPageState extends State<ListeningPage> {
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
                                 '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
-                                style: TextStyle(fontSize: 18, color: Colors.white),
+                                style: const TextStyle(fontSize: 18, color: Colors.white),
                               ),
                             ),
                           ]
@@ -427,7 +420,7 @@ class _ListeningPageState extends State<ListeningPage> {
                     ],
                   ),
       
-                  
+                  PulsatingCircles(elevation: elevation),
       
                   // display the play and pause audio controls
                   // Controls(audioPlayer: _audioPlayer),
@@ -443,7 +436,11 @@ class _ListeningPageState extends State<ListeningPage> {
                           //       "Current Position: \nLatitude: ${_currentPosition!.latitude}, \nLongitude: ${_currentPosition!.longitude}"
                           //   ),
                           if (elevation != null)
-                            Text("Elevation: ${elevation} meters"),
+                            Text("Elevation: ${elevation} meters",
+                            style: const TextStyle(
+                                color: Colors.white,
+                              )
+                            ),
                           if (elevation == null && _currentPosition != null)
                             Text("Error fetching elevation data"),
                         ],
@@ -453,10 +450,16 @@ class _ListeningPageState extends State<ListeningPage> {
       
                   // WaveformAnimation(),
       
-                  Text('Current Volume: $_currentVolume'),
-        
+                  Text('Current Volume: $_currentVolume',
+                  style: const TextStyle(
+                    color: Colors.white,)
+                  ),
+
                   Text(
-                    'Current speed: ${speedInKmPerHour.toStringAsFixed(2)} km/h'
+                    'Current speed: ${speedInKmPerHour.toStringAsFixed(2)} km/h',
+                    style: const TextStyle(
+                    color: Colors.white,
+                  ),
                   ),
         
                   
