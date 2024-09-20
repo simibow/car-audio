@@ -1,7 +1,7 @@
 # Flutter duo app
 
 
-## Current state 
+## Features
 
 ### EYE TRACKER
 
@@ -31,7 +31,24 @@ Ideally, the app would detect how long the driver has been driving (check engine
 ### SPEECH TO TEXT
 
 Voice commands are an important feature in our app. Currently on button click the microphone is listening to the voice of the user and stops when button is clicked again.
+It also recognizes certain prompts and is able to execute a function afterward.
 
+## Requirements
+
+#### To Run the App
+
+Android: Version 12 or higher.
+
+
+##### To Build the App
+
+IDE: An IDE, such as VS Code.
+
+Flutter Extension: Recommended for the IDE of choice.
+
+Android: Android Studio for Android app building.
+
+iOS: Xcode for iOS app building.
 
 ## Dependencies used 
 
