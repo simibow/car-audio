@@ -406,7 +406,7 @@ class SettingsPage extends StatelessWidget {
             ),
             SizedBox(height: 16),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: MyWidget.main2, // Set the background color to purple
               ),
@@ -448,7 +448,7 @@ class SettingsPage extends StatelessWidget {
             ),
             SizedBox(height: 16),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: MyWidget.main2, // Set the background color to purple
               ),
@@ -463,7 +463,7 @@ class SettingsPage extends StatelessWidget {
             ),
             SizedBox(height: 8),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: MyWidget.main2, // Set the background color to purple
               ),
@@ -478,7 +478,7 @@ class SettingsPage extends StatelessWidget {
             ),
             SizedBox(height: 8),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: null,
              style: ElevatedButton.styleFrom(
                 backgroundColor: MyWidget.main2, // Set the background color to purple
               ),
@@ -499,7 +499,7 @@ class SettingsPage extends StatelessWidget {
             ),
             SizedBox(height: 16),
             ElevatedButton(
-              onPressed: () {},
+              onPressed:null,
              style: ElevatedButton.styleFrom(
                 backgroundColor: MyWidget.main2, // Set the background color to purple
               ),
@@ -513,7 +513,7 @@ class SettingsPage extends StatelessWidget {
             ),
             SizedBox(height: 8),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: MyWidget.main2, // Set the background color to purple
               ),
