@@ -1,12 +1,13 @@
-//import 'package:camera/camera.dart';
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 //import 'package:google_ml_kit/google_ml_kit.dart';
 //import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:audioplayers/audioplayers.dart';
 // import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
-//import 'dart:io';
-//import 'main.dart';
+import 'dart:io';
+import 'main.dart';
+import 'drowsiness_system.dart';
 
 void main() {
   runApp(
@@ -177,7 +178,25 @@ class MyWidget extends StatelessWidget {
                         ),
                       ),
                     ),
-          
+                    ElevatedButton(
+                      onPressed: () async {
+                        // Get available cameras
+                        final cameras = await availableCameras();
+                        final frontCamera = cameras.firstWhere(
+                          (camera) => camera.lensDirection == CameraLensDirection.front,
+                          orElse: () => cameras.first,
+                        );
+
+                        // Navigate to TakePictureScreen with the front camera
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => TakePictureScreen(camera: frontCamera),
+                          ),
+                        );
+                      },
+                      child: Text('Open Camera'),
+                    ),         
                     Center(
                       child: WarningScreen(),
                     ),
