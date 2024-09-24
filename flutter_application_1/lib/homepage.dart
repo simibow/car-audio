@@ -203,8 +203,9 @@ class MyWidget extends StatelessWidget {
               label: '',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.library_music_rounded),
+              icon: Icon(Icons.camera_alt),
               label: '',
+              
             ),
           ],
         ),
