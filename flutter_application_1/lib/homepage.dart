@@ -382,17 +382,130 @@ class SettingsPage extends StatelessWidget {
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).pop(); // navigate back to the previous page
+            Navigator.of(context).pop(); // Navigate back to the previous page
           },
         ),
       ),
-      body: Center(
-        child: Text(
-          'Settings Page',
-          style: TextStyle(fontSize: 24, color: Colors.black),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [MyWidget.main1, MyWidget.main2],
+            stops: [0.0, 1.0],
+          ),
+        ),
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // GESTURES section
+            Text(
+              'GESTURES',
+              style: TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {},
+
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Edit Gestures',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () {},
+   
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Gestures Walkthrough', style: TextStyle(color: Colors.white,)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 32), // Space between sections
+
+            // SOUND CONTROL section
+            Text(
+              'SOUND CONTROL',
+              style: TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {},
+        
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Danger mode',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () {},
+           
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Night mode',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () {},
+             
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Phone calls',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 32),
+
+            // CONNECTION section
+            Text(
+              'CONNECTION',
+              style: TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {},
+             
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Bluetooth connection',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () {},
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('USB connection',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
+
 
