@@ -407,6 +407,9 @@ class SettingsPage extends StatelessWidget {
             SizedBox(height: 16),
             ElevatedButton(
               onPressed: () {},
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
 
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -418,7 +421,15 @@ class SettingsPage extends StatelessWidget {
             ),
             SizedBox(height: 8),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const WalkthroughPage()),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
    
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -438,6 +449,9 @@ class SettingsPage extends StatelessWidget {
             SizedBox(height: 16),
             ElevatedButton(
               onPressed: () {},
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
         
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -450,6 +464,9 @@ class SettingsPage extends StatelessWidget {
             SizedBox(height: 8),
             ElevatedButton(
               onPressed: () {},
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
            
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -462,7 +479,9 @@ class SettingsPage extends StatelessWidget {
             SizedBox(height: 8),
             ElevatedButton(
               onPressed: () {},
-             
+             style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -481,7 +500,9 @@ class SettingsPage extends StatelessWidget {
             SizedBox(height: 16),
             ElevatedButton(
               onPressed: () {},
-             
+             style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -493,6 +514,9 @@ class SettingsPage extends StatelessWidget {
             SizedBox(height: 8),
             ElevatedButton(
               onPressed: () {},
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -501,6 +525,78 @@ class SettingsPage extends StatelessWidget {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class WalkthroughPage extends StatelessWidget {
+  const WalkthroughPage({super.key});
+
+@override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Gestures Walkthrough',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 25,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.black,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).pop(); // Navigate back to the previous page
+          },
+        ),
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [MyWidget.main1, MyWidget.main2],
+            stops: [0.0, 1.0],
+          ),
+        ),
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            
+            Center(
+              child: Text('To make your driving experience even safer, we created a gesture based solution.',
+              textAlign: TextAlign.justify, 
+              style: 
+              TextStyle(
+                color: Colors.white, fontSize: 16, 
+                ),),
+            ),
+
+            SizedBox(height:80),
+
+            Center(
+              child: Text('Find out how to play, skip and repeat your favorite songs', 
+              textAlign: TextAlign.justify,
+              style: 
+              TextStyle(
+                color: Colors.purple.shade300, fontSize: 30
+                ),),
+            ),
+
+            SizedBox(height:80),
+
+
+            Center(
+              child: ElevatedButton(onPressed: () {}, child: 
+              Text('Start walkthrough')), //Open the actual walkthrough
+            )
           ],
         ),
       ),
