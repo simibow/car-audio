@@ -12,7 +12,7 @@ void main() {
       home: MyWidget(),
     ),
   );
-}
+}// test
 
 // This is the homepage of the app
 class MyWidget extends StatelessWidget {
