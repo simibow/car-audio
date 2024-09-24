@@ -8,12 +8,14 @@ import 'package:just_audio/just_audio.dart';
 import 'package:flutter/services.dart';
 import 'home_page_test.dart';
 import 'package:mesh_gradient/mesh_gradient.dart';
+import 'dart:math';
 // import modules
 import 'volume_utils.dart';
-import 'audio_controls.dart';
+// import 'audio_controls.dart';
 import 'volume_controller.dart';
 import 'location_utils.dart';
 import 'circle-animation.dart';
+import 'break-prompt.dart';
 
 
 class ListeningPage extends StatefulWidget {
@@ -38,12 +40,16 @@ class _ListeningPageState extends State<ListeningPage> {
   Duration _currentAudioPosition = Duration.zero;
   int _currentVolume = 0;
 
-  bool isNightTime = false; //Required to disable some songs from playing at night time
-
+  // bool isNightTime = false; //Required to disable some songs from playing at night time
+  bool _isNightTime() {
+    final now = DateTime.now();
+    final hour = now.hour;
+    return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
+  }
 
   late VolumeController _volumeController;
   // speed detection related vars
-  bool _isDriveModeDisabled = true;
+  bool isDriveModeDisabled = true;
   IconData _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons'); // the icon to be displayed that indicates the mode
   double speedInKmPerHour = 0.0;
   // gesture detection vars
@@ -138,38 +144,36 @@ class _ListeningPageState extends State<ListeningPage> {
         _audioPlayer.seek(Duration.zero, index: 0); // go back to the first song when the playlist ends
       }
 
-      bool _isNightTime() {
-      final now = DateTime.now();
-      final hour = now.hour;
-      return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
-    }
- _audioPlayer.sequenceStateStream.listen((sequenceState) {
-      if (sequenceState != null) {
-        final currentSource = sequenceState.currentSource;
-        final tag = currentSource?.tag as Map<String, dynamic>?;
+      // bool _isNightTime() {
+      //   final now = DateTime.now();
+      //   final hour = now.hour;
+      //   return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
+      // }
 
-        if (tag != null) {
-          final songType = tag['type'];
+      _audioPlayer.sequenceStateStream.listen((sequenceState) {
+        if (sequenceState != null) {
+          final currentSource = sequenceState.currentSource;
+          final tag = currentSource?.tag as Map<String, dynamic>?;
 
-          if (songType == 'sad' && _isNightTime()) {
-            _audioPlayer.seekToNext(); // Skip the song if it's sad and nighttime
-          }
-          else {
-            print('its not night time');
+          if (tag != null) {
+            final songType = tag['type'];
+
+            if (songType == 'sad' && _isNightTime()) {
+              _audioPlayer.seekToNext(); // Skip the song if it's sad and nighttime
+            }
+            else {
+              print('its not night time');
+            }
           }
         }
-      }
-    }
-    );
-
-
-
+      });
     });
   }
 
   void _onHorizontalDragStart(DragStartDetails details) {
     // Store the starting position of the drag
     _dragStartPosition = details.globalPosition;
+    print('drag start position: $_dragStartPosition');
   }
   // Function to handle swipe gestures
   void _onHorizontalDragEnd(DragEndDetails details) {
@@ -185,6 +189,7 @@ class _ListeningPageState extends State<ListeningPage> {
 
     if (startX > edgeThreshold && startX < screenWidth - edgeThreshold) {
       // Ignore drags not starting near the left or right edges
+      // print('drag started from the top or bottom of the screen');
       return;
     }
 
@@ -207,6 +212,38 @@ class _ListeningPageState extends State<ListeningPage> {
     } else if (details.primaryVelocity! > 0) {
       // On swipe from left to right go to previous song
       _audioPlayer.seekToPrevious();
+    }
+  }
+
+  void _onVerticalDragEnd(DragEndDetails details){
+    if (_dragStartPosition != null) {
+      // Calculate the end position
+      Offset endPosition = details.globalPosition;
+
+      // Calculate the change in position
+      double dx = endPosition.dx - _dragStartPosition!.dx; // Horizontal change
+      double dy = endPosition.dy - _dragStartPosition!.dy; // Vertical change
+
+      // Calculate the angle of the drag
+      double angle = atan2(dy, dx) * (180 / pi); // Convert radians to degrees
+
+      // Define the angle threshold for a nearly vertical swipe
+      const double angleThreshold = 6; // Allowable deviation from vertical
+
+      print('Angle of drag: $angle');
+
+      // Check if the swipe is primarily upward and within the angle threshold
+      if (angle < -90 + angleThreshold && angle > -90 - angleThreshold) {
+        // Navigate to home page only if drive mode is disabled
+        if (isDriveModeDisabled) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => HomePageTest()),
+          );
+        }
+      } else {
+        print('angle of drag is not straight enough to go to the home page');
+      }
     }
   }
 
@@ -246,12 +283,12 @@ class _ListeningPageState extends State<ListeningPage> {
 
           if (speedInKmPerHour > 5) {
             print('The device is moving faster than 5 km/h');
-            _isDriveModeDisabled = false; // enter drive mode
+            isDriveModeDisabled = false; // enter drive mode
             _iconMode = IconData(0xe1d7, fontFamily: 'MaterialIcons');
             // You can perform actions here when the speed exceeds 5 km/h
           } else {
             print('The device is moving slower than 5 km/h');
-            _isDriveModeDisabled = true; // enter drive mode
+            isDriveModeDisabled = true; // enter drive mode
             _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons');
           }
 
@@ -342,9 +379,10 @@ class _ListeningPageState extends State<ListeningPage> {
         ];
 
     return GestureDetector(
-      onHorizontalDragStart: _onHorizontalDragStart, // detect if swipe starts horizontally
+      onHorizontalDragStart: _onHorizontalDragStart, // check the starting position of the drag
       onHorizontalDragEnd: _onHorizontalDragEnd, // swipe gesture detection
       onDoubleTap: _onDoubleTap, // double tap gesture detection
+      onVerticalDragEnd: _onVerticalDragEnd, // drag up gesture detection
       child: Scaffold(
         backgroundColor: Colors.black, // fallback color 
         body: Stack(
@@ -363,104 +401,96 @@ class _ListeningPageState extends State<ListeningPage> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const SizedBox(height: 50),
-                  Row(
-                    children: [
-      
-                      const Expanded( // icon representing the volume level
-                        // flex: 1,
-                        child: Icon(
-                          Icons.volume_up,
-                          size: 30.0,
-                          color: Colors.white,
-                        ),
+
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: EdgeInsets.only(right: 10.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'Mode',
+                            style: TextStyle(
+                              color: Color(0xBCFFFFFF),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Icon(
+                            _iconMode,
+                            size: 30.0,
+                            color: const Color(0xBCFFFFFF),
+                          ),
+                        ]
                       ),
-      
-                      Expanded( // container with the song title and the timestamp in the song
-                        flex: 4,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            StreamBuilder<SequenceState?>(
-                            stream: _audioPlayer.sequenceStateStream,
-                            builder: (context, snapshot) {
-                              final state = snapshot.data;
-                              if (state == null) {
-                                print('SequenceState is null');
-                                return const SizedBox(); // no track loaded
-                              }
-                              
-                              if (state?.sequence.isEmpty ?? true) {
-                                print('Sequence is empty');
-                                return const SizedBox(); // no songs in playlist
-                              }
-                              final currentSource = state.currentSource;
-                              // if (currentSource == null) {
-                              //   print('No current source available');
-                              //   return const Text('No source available');
-                              // }
-                              if (currentSource?.tag == null || currentSource!.tag is! Map<String, dynamic>) {
-                                // if no tag or invalid formatting display a message
-                                return const Text(
-                                  'No title available',
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                );
-                              }
-            
-                              // get title from tag
-                              final title = (currentSource!.tag as Map<String, dynamic>)['title'] as String;
-                              return Text(
-                                title,
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                textAlign: TextAlign.center,
-                              );
-                            },
-                            ),
-      
-                            // display the timestamp in the audio and its total duration
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
-                                style: const TextStyle(fontSize: 18, color: Colors.white),
-                              ),
-                            ),
-                          ]
-                        ),
-                      ),
-      
-                      Expanded(
-                        // flex: 1,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text(
-                              'Mode',
-                              style: TextStyle(
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Icon(
-                              _iconMode,
-                              size: 30.0,
-                              color: Colors.white,
-                            ),
-                          ]
-                        ),
-                      ),
-      
-                    ],
+                    )
                   ),
+
+                  Expanded( // container with the song title and the timestamp in the song
+                    // flex: 4,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        StreamBuilder<SequenceState?>(
+                        stream: _audioPlayer.sequenceStateStream,
+                        builder: (context, snapshot) {
+                          final state = snapshot.data;
+                          if (state == null) {
+                            print('SequenceState is null');
+                            return const SizedBox(); // no track loaded
+                          }
+                          
+                          if (state?.sequence.isEmpty ?? true) {
+                            print('Sequence is empty');
+                            return const SizedBox(); // no songs in playlist
+                          }
+                          final currentSource = state.currentSource;
+                          // if (currentSource == null) {
+                          //   print('No current source available');
+                          //   return const Text('No source available');
+                          // }
+                          if (currentSource?.tag == null || currentSource!.tag is! Map<String, dynamic>) {
+                            // if no tag or invalid formatting display a message
+                            return const Text(
+                              'No title available',
+                              style: TextStyle(
+                                fontSize: 24,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            );
+                          }
+        
+                          // get title from tag
+                          final title = (currentSource!.tag as Map<String, dynamic>)['title'] as String;
+                          return Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 24,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
+                          );
+                        },
+                        ),
+  
+                        // display the timestamp in the audio and its total duration
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(
+                            '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
+                            style: const TextStyle(fontSize: 18, color: Colors.white),
+                          ),
+                        ),
+                      ]
+                    ),
+                  ),
+
       
                   PulsatingCircles(elevation: elevation),
+
+                  BreakPrompt(isDriveModeDisabled: isDriveModeDisabled),
       
                   // display the play and pause audio controls
                   // Controls(audioPlayer: _audioPlayer),
@@ -506,21 +536,21 @@ class _ListeningPageState extends State<ListeningPage> {
                   const SizedBox(height: 20),
       
                   // mock button to the home page to test the drive mode detection
-                  SizedBox(
-                    width: 200,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: _isDriveModeDisabled
-                        ? () {
-                        Navigator.push(
-                          context, 
-                          MaterialPageRoute(builder: (context) => HomePageTest())
-                        );
-                      }
-                      : null, // if drive mode is enabled, disable the button
-                      child: Text('Home')
-                    )
-                  )
+                  // SizedBox(
+                  //   width: 200,
+                  //   height: 50,
+                  //   child: ElevatedButton(
+                  //     onPressed: isDriveModeDisabled
+                  //       ? () {
+                  //       Navigator.push(
+                  //         context, 
+                  //         MaterialPageRoute(builder: (context) => HomePageTest())
+                  //       );
+                  //     }
+                  //     : null, // if drive mode is enabled, disable the button
+                  //     child: Text('Home')
+                  //   )
+                  // )
                 ],
               ),
             )
