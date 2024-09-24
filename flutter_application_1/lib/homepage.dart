@@ -18,13 +18,39 @@ void main() {
   );
 }// test
 
-class MyWidget extends StatelessWidget {
+class MyWidget extends StatefulWidget {
   const MyWidget({super.key});
   
   static const Color main1 = Color(0xFF2A030E); // Dark black
   static const Color main2 = Color(0xFF3A105C); // Dark blue
-  static const Color main3 = Color(0x8D86C9);   // Semi-transparent lavender
+  static const Color main3 = Color(0x8D86C9);   
+  @override
+  State<MyWidget> createState() => _MyWidgetState();
+}
 
+class _MyWidgetState extends State<MyWidget> {
+  int _selectedIndex = 0;
+
+  Future<void> _onItemTapped(int index) async { // Bottom navigation open
+    setState(() {
+      _selectedIndex = index;
+    });
+
+    if (index == 2) { // Camera icon tapped
+      // Get available cameras
+      final cameras = await availableCameras();
+      final frontCamera = cameras.firstWhere(
+        (camera) => camera.lensDirection == CameraLensDirection.front,
+        orElse: () => cameras.first,
+      );
+
+      // Navigate to TakePictureScreen with the front camera
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => TakePictureScreen(camera: frontCamera)));}}
+
+   // Semi-transparent lavender
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -47,7 +73,7 @@ class MyWidget extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => SettingsPage()),
+                  MaterialPageRoute(builder: (context) => SettingsPage()), // Navigate to the settings page
                 );
               },
             ),
@@ -60,7 +86,7 @@ class MyWidget extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [main1, main2],
+                  colors: [MyWidget.main1, MyWidget.main2],
                   stops: [0.0, 1.0],
                 ),
               ),
@@ -178,27 +204,27 @@ class MyWidget extends StatelessWidget {
                         ),
                       ),
                     ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        // Get available cameras
-                        final cameras = await availableCameras();
-                        final frontCamera = cameras.firstWhere(
-                          (camera) => camera.lensDirection == CameraLensDirection.front,
-                          orElse: () => cameras.first,
-                        );
+                    // ElevatedButton(
+                    //   onPressed: () async {
+                    //     // Get available cameras
+                    //     final cameras = await availableCameras();
+                    //     final frontCamera = cameras.firstWhere(
+                    //       (camera) => camera.lensDirection == CameraLensDirection.front,
+                    //       orElse: () => cameras.first,
+                    //     );
 
-                        // Navigate to TakePictureScreen with the front camera
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => TakePictureScreen(camera: frontCamera),
-                          ),
-                        );
-                      },
-                      child: Text('Open Camera'),
-                    ),         
+                    //     // Navigate to TakePictureScreen with the front camera
+                    //     Navigator.push(
+                    //       context,
+                    //       MaterialPageRoute(
+                    //         builder: (context) => TakePictureScreen(camera: frontCamera),
+                    //       ),
+                    //     );
+                    //   },
+                    //   child: Text('Open Camera'),
+                    // ),         
                     Center(
-                      child: WarningScreen(),
+                      child: WarningScreen(), // If necessary then open the warning screen
                     ),
                   ],
                 ),
@@ -212,6 +238,8 @@ class MyWidget extends StatelessWidget {
           selectedItemColor: Colors.white,
           unselectedItemColor: Colors.white.withOpacity(0.6),
           iconSize: 30,
+          currentIndex: _selectedIndex,
+          onTap: _onItemTapped, // Handle taps here
           items: const <BottomNavigationBarItem>[
             BottomNavigationBarItem(
               icon: Icon(Icons.home),
