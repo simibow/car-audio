@@ -382,17 +382,381 @@ class SettingsPage extends StatelessWidget {
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () {
-            Navigator.of(context).pop(); // navigate back to the previous page
+            Navigator.of(context).pop(); // Navigate back to the previous page
           },
         ),
       ),
-      body: Center(
-        child: Text(
-          'Settings Page',
-          style: TextStyle(fontSize: 24, color: Colors.black),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [MyWidget.main1, MyWidget.main2],
+            stops: [0.0, 1.0],
+          ),
+        ),
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // GESTURES section
+            Text(
+              'GESTURES',
+              style: TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
+
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Edit Gestures',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const WalkthroughPage()),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
+   
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Gestures Walkthrough', style: TextStyle(color: Colors.white,)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 32), // Space between sections
+
+            // SOUND CONTROL section
+            Text(
+              'SOUND CONTROL',
+              style: TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
+        
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Danger mode',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
+           
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Night mode',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: null,
+             style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Phone calls',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 32),
+
+            // CONNECTION section
+            Text(
+              'CONNECTION',
+              style: TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 16),
+            ElevatedButton(
+              onPressed:null,
+             style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Bluetooth connection',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+            SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: MyWidget.main2, // Set the background color to purple
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('USB connection',  style: TextStyle(color: Colors.white)),
+                  Icon(Icons.arrow_forward_ios_rounded, color:Colors.white),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
+// Start of the walkthrough
+class WalkthroughPage extends StatelessWidget {
+  const WalkthroughPage({super.key});
+
+@override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Gestures Walkthrough',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 25,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.black,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).pop(); // Navigate back to the previous page
+          },
+        ),
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [MyWidget.main1, MyWidget.main2],
+            stops: [0.0, 1.0],
+          ),
+        ),
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            
+            Center(
+              child: Text('To make your driving experience even safer, we created a gesture based solution.',
+              textAlign: TextAlign.justify, 
+              style: 
+              TextStyle(
+                color: Colors.white, fontSize: 16, 
+                ),),
+            ),
+
+            SizedBox(height:80),
+
+            Center(
+              child: Text('Find out how to play, skip and repeat your favorite songs', 
+              textAlign: TextAlign.justify,
+              style: 
+              TextStyle(
+                color: Colors.purple.shade300, fontSize: 30
+                ),),
+            ),
+
+            SizedBox(height:80),
+
+
+            Center(
+              child: ElevatedButton(onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const WalkthroughDisplayed()),
+                );
+              }, child: 
+              Text('Start walkthrough')), //Open the actual walkthrough
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class WalkthroughDisplayed extends StatelessWidget {
+  const WalkthroughDisplayed({super.key});
+
+@override
+  Widget build(BuildContext context) {
+    return Scaffold(
+                resizeToAvoidBottomInset : false,
+
+      appBar: AppBar(
+        title: const Text(
+          'Gestures Walkthrough',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 25,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.black,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).pop(); // Navigate back to the previous page
+          },
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [MyWidget.main1, MyWidget.main2],
+              stops: [0.0, 1.0],
+            ),
+          ),
+          padding: EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              
+              Center(
+                child: Text('PLAY/PAUSE SONG',
+                textAlign: TextAlign.justify, 
+                style: 
+                TextStyle(
+                  color: Colors.white, fontSize: 27, fontWeight:FontWeight.bold,
+                  ),),
+              ),
+              
+              SizedBox(height:20),
+        
+              Text('To play or pause the song, double tap the screen',
+                textAlign: TextAlign.justify, 
+                style: 
+                TextStyle(
+                  color: Colors.white, fontSize: 16, 
+                  ),),
+              Center(child: Icon(Icons.touch_app, color: Colors.purple.shade300, size:70,)),
+        
+              SizedBox(height:20),
+        
+              Center(
+                child: Text('PLAY NEXT SONG',
+                textAlign: TextAlign.justify, 
+                style: 
+                TextStyle(
+                  color: Colors.white, fontSize: 27, fontWeight:FontWeight.bold,
+                  ),),
+              ),
+        
+              SizedBox(height:20),
+        
+              Text('To play the next song (skip current), simply swipe left',
+                textAlign: TextAlign.justify, 
+                style: 
+                TextStyle(
+                  color: Colors.white, fontSize: 16, 
+                  ),),
+              
+              Center(child: Icon(Icons.arrow_back, color: Colors.purple.shade300,size:70)),
+        
+              SizedBox(height:20),
+        
+              Center(
+                child: Text('PLAY PREVIOUS SONG',
+                textAlign: TextAlign.justify, 
+                style: 
+                TextStyle(
+                  color: Colors.white, fontSize: 27, fontWeight:FontWeight.bold,
+                  ),),
+              ),
+        
+              SizedBox(height:20),
+        
+              Text('To play the previous song, simply swipe right',
+                textAlign: TextAlign.justify, 
+                style: 
+                TextStyle(
+                  color: Colors.white, fontSize: 16, 
+                  ),),
+        
+                Center(child: Icon(Icons.arrow_forward, color: Colors.purple.shade300,size:70)),
+        
+              SizedBox(height:20),
+        
+              Center(
+                child: Text('OPEN HOMEPAGE',
+                textAlign: TextAlign.justify, 
+                style: 
+                TextStyle(
+                  color: Colors.white, fontSize: 27, fontWeight:FontWeight.bold,
+                  ),),
+              ),
+        
+              SizedBox(height:20),
+        
+              Text('To go back to homepage, swipe down (NOT AVAILABLE IN DANGER MODE)',
+                textAlign: TextAlign.justify, 
+                style: 
+                TextStyle(
+                  color: Colors.white, fontSize: 16, 
+                  ),),
+        
+              Center(child: Icon(Icons.arrow_downward, color: Colors.purple.shade300,size:70)),
+              Divider(height: 20,),
+        
+              Text('You are ready to play your favorite sounds..',
+                textAlign: TextAlign.justify, 
+                style: 
+                TextStyle(
+                  color: Colors.white, fontSize: 22, 
+                ),),
+            SizedBox(height:20),
+
+
+              Center(child: ElevatedButton(
+                onPressed: () {}, 
+                style:ElevatedButton.styleFrom(
+                  backgroundColor: MyWidget.main1), 
+                  child: Text('Open Homepage', 
+                  style: TextStyle( color: Colors.white,))))
+
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
