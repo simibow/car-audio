@@ -56,7 +56,8 @@ class _ListeningPageState extends State<ListeningPage> {
   IconData _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons'); // the icon to be displayed that indicates the mode
   double speedInKmPerHour = 0.0;
   // gesture detection vars
-  Offset? _dragStartPosition;
+  Offset? _horizontalDragStartPosition;
+  Offset? _verticalDragStartPosition;
   // specify the songs in the playlist
   final _playlist = ConcatenatingAudioSource(
     children: [
@@ -174,17 +175,20 @@ class _ListeningPageState extends State<ListeningPage> {
   }
 
   void _onHorizontalDragStart(DragStartDetails details) {
-    // Store the starting position of the drag
-    _dragStartPosition = details.globalPosition;
-    print('drag start position: $_dragStartPosition');
+    _horizontalDragStartPosition = details.globalPosition;
+    print('Horizontal drag start position: $_horizontalDragStartPosition');
+  }
+  void _onVerticalDragStart(DragStartDetails details) {
+    _verticalDragStartPosition = details.globalPosition;
+    print('Vertical drag start position: $_verticalDragStartPosition');
   }
   // Function to handle swipe gestures
   void _onHorizontalDragEnd(DragEndDetails details) {
-    if (details.primaryVelocity == null || _dragStartPosition == null) return; // Check if swipe velocity is null
+    if (details.primaryVelocity == null || _horizontalDragStartPosition == null) return; // Check if swipe velocity is null
 
     // Check if the drag started from near the left or right edges of the screen
     final screenWidth = MediaQuery.of(context).size.width;
-    final startX = _dragStartPosition!.dx;
+    final startX = _horizontalDragStartPosition!.dx;
 
     // Define edge regions
     // horizontal drag is recognized if it starts from 30% of the screen edges
@@ -198,7 +202,7 @@ class _ListeningPageState extends State<ListeningPage> {
 
     // Reset the drag start position after handling
     print('reseting dragStartPosition from onHorizontalDragEnd');
-    _dragStartPosition = null;
+    _horizontalDragStartPosition = null;
 
     // get the song index and length of playlist
     final currentIndex = _audioPlayer.currentIndex;
@@ -220,13 +224,18 @@ class _ListeningPageState extends State<ListeningPage> {
   }
 
   void _onVerticalDragEnd(DragEndDetails details){
-    if (_dragStartPosition != null) {
+
+    if (_verticalDragStartPosition == null) {
+      print(' Vertical Drag start position is null; ignoring drag.');
+      return; // Ignore incomplete drags
+    }
+    if (_verticalDragStartPosition != null) {
       // Calculate the end position
       Offset endPosition = details.globalPosition;
 
       // Calculate the change in position
-      double dx = endPosition.dx - _dragStartPosition!.dx; // Horizontal change
-      double dy = endPosition.dy - _dragStartPosition!.dy; // Vertical change
+      double dx = endPosition.dx - _verticalDragStartPosition!.dx; // Horizontal change
+      double dy = endPosition.dy - _verticalDragStartPosition!.dy; // Vertical change
 
       // Calculate the angle of the drag
       double angle = atan2(dy, dx) * (180 / pi); // Convert radians to degrees
@@ -248,6 +257,9 @@ class _ListeningPageState extends State<ListeningPage> {
       } else {
         print('angle of drag is not straight enough to go to the home page');
       }
+      
+      // Reset vertical drag position after handling
+      _verticalDragStartPosition = null;
     }
   }
 
@@ -411,9 +423,14 @@ class _ListeningPageState extends State<ListeningPage> {
 
     return GestureDetector(
       onHorizontalDragStart: _onHorizontalDragStart, // check the starting position of the drag
+      onVerticalDragStart: _onVerticalDragStart,
       onHorizontalDragEnd: _onHorizontalDragEnd, // swipe gesture detection
       onDoubleTap: _onDoubleTap, // double tap gesture detection
       onVerticalDragEnd: _onVerticalDragEnd, // drag up gesture detection
+      onVerticalDragUpdate: (DragUpdateDetails details) {
+        // Track drag movement
+        print('Vertical drag update position: ${details.globalPosition}');
+      },
       child: Scaffold(
         backgroundColor: Colors.black, // fallback color 
         body: Stack(
