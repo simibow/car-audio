@@ -47,9 +47,12 @@ class _ListeningPageState extends State<ListeningPage> {
     return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
   }
 
+  // create a global key to access the state of BreakPrompt in break-prompt.dart
+  final GlobalKey<BreakPromptState> _breakPromptKey = GlobalKey<BreakPromptState>();
+
   late VolumeController _volumeController;
   // speed detection related vars
-  bool isDriveModeDisabled = true;
+  bool isDeviceStatic = true; // init the app with the static mode
   IconData _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons'); // the icon to be displayed that indicates the mode
   double speedInKmPerHour = 0.0;
   // gesture detection vars
@@ -194,6 +197,7 @@ class _ListeningPageState extends State<ListeningPage> {
     }
 
     // Reset the drag start position after handling
+    print('reseting dragStartPosition from onHorizontalDragEnd');
     _dragStartPosition = null;
 
     // get the song index and length of playlist
@@ -235,7 +239,7 @@ class _ListeningPageState extends State<ListeningPage> {
       // Check if the swipe is primarily upward and within the angle threshold
       if (angle < -90 + angleThreshold && angle > -90 - angleThreshold) {
         // Navigate to home page only if drive mode is disabled
-        if (isDriveModeDisabled) {
+        if (isDeviceStatic) {
           Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => HomePageTest()),
@@ -264,6 +268,13 @@ class _ListeningPageState extends State<ListeningPage> {
     super.dispose();
   }
 
+  
+  void _showBreakPrompt() {
+    if (_breakPromptKey.currentState != null) {
+      _breakPromptKey.currentState!.showWarningOverlay();
+    }
+  }
+
   void _startLocationUpdates() {
     final LocationSettings locationSettings = LocationSettings(
       accuracy: LocationAccuracy.high,
@@ -281,16 +292,17 @@ class _ListeningPageState extends State<ListeningPage> {
           double speedInMetersPerSecond = position.speed; // Speed in meters per second
           speedInKmPerHour = speedInMetersPerSecond * 3.6; // Convert to km/h
 
-          if (speedInKmPerHour > 5) {
-            print('The device is moving faster than 5 km/h');
-            isDriveModeDisabled = false; // enter drive mode
-            _iconMode = IconData(0xe1d7, fontFamily: 'MaterialIcons');
-            // You can perform actions here when the speed exceeds 5 km/h
-          } else {
-            print('The device is moving slower than 5 km/h');
-            isDriveModeDisabled = true; // enter drive mode
-            _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons');
-          }
+          // if (speedInKmPerHour > 1) {
+          //   print('The device is moving faster than 1 km/h');
+          //   isDeviceStatic = false; // enter drive mode
+          //   _iconMode = IconData(0xe1d7, fontFamily: 'MaterialIcons');
+          // } else {
+          //   print('The device is moving slower than 1 km/h');
+          //   isDeviceStatic = true; // enter drive mode
+          //   _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons');
+          // }
+
+
 
           if (currentElevation != null) {
             // set volume based on elevation
@@ -306,7 +318,26 @@ class _ListeningPageState extends State<ListeningPage> {
             }
           }
 
+          // setState(() {
+          //   _currentPosition = position;
+          //   elevation = currentElevation;
+          // });
+          
+          // Check if speed exceeds the threshold to enter/exit drive mode
           setState(() {
+            if (speedInKmPerHour > 1) {
+              print('The device is moving faster than 1 km/h');
+              isDeviceStatic = false; // Not static, enter drive mode
+              _iconMode = IconData(0xe1d7, fontFamily: 'MaterialIcons'); // Car icon
+              // trigger the break prompt
+              _showBreakPrompt();
+            } else {
+              print('The device is moving slower than 1 km/h');
+              isDeviceStatic = true; // Static, exit drive mode
+              _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons'); // Default icon
+            }
+
+            // Update the current position and elevation
             _currentPosition = position;
             elevation = currentElevation;
           });
@@ -490,7 +521,14 @@ class _ListeningPageState extends State<ListeningPage> {
       
                   PulsatingCircles(elevation: elevation),
 
-                  BreakPrompt(isDriveModeDisabled: isDriveModeDisabled),
+                  // BreakPrompt(isDeviceStatic: isDeviceStatic),
+
+                  // WarningScreen(),
+
+                  BreakPrompt(
+                    key: _breakPromptKey,  // Pass the key here
+                    isDeviceStatic: isDeviceStatic,
+                  ),
       
                   // display the play and pause audio controls
                   // Controls(audioPlayer: _audioPlayer),
@@ -540,7 +578,7 @@ class _ListeningPageState extends State<ListeningPage> {
                   //   width: 200,
                   //   height: 50,
                   //   child: ElevatedButton(
-                  //     onPressed: isDriveModeDisabled
+                  //     onPressed: isDeviceStatic
                   //       ? () {
                   //       Navigator.push(
                   //         context, 
