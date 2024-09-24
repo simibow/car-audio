@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-class MyWidget extends StatefulWidget {
+class VoiceCommandSystem extends StatefulWidget {
   @override
-  _MyWidgetState createState() => _MyWidgetState();
+  _VoiceCommandSystemState createState() => _VoiceCommandSystemState();
 }
 
-class _MyWidgetState extends State<MyWidget> {
+class _VoiceCommandSystemState extends State<VoiceCommandSystem> {
   late SpeechToText _speech;
   bool _isListening = false; // Listening only when necessary
   String _text = "Press the button to start speaking"; // It isn't hardcoded because the text changes as we speak

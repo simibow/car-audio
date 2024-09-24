@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:io';
 import 'main.dart';
 import 'drowsiness_system.dart';
+import 'speechText.dart';
 
 void main() {
   runApp(
@@ -48,7 +49,16 @@ class _MyWidgetState extends State<MyWidget> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => TakePictureScreen(camera: frontCamera)));}}
+          builder: (context) => TakePictureScreen(camera: frontCamera)));
+      }
+    
+    if (index == 1) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => VoiceCommandSystem() )); // Navigate to the speech to text area
+    }
+  }
 
    // Semi-transparent lavender
   @override
