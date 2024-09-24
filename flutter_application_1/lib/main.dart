@@ -9,7 +9,7 @@ import 'dart:io';
 // Initializing the face detector from ML Kit used https://pub.dev/packages/google_ml_kit
 final FaceDetector faceDetector = GoogleMlKit.vision.faceDetector(
   FaceDetectorOptions(
-    enableClassification: true, // Eyes open or closed
+    enableClassification: true, // Eyes open or closed test
   ),
 );
 
