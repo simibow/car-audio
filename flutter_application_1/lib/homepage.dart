@@ -532,6 +532,7 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
+// Start of the walkthrough
 class WalkthroughPage extends StatelessWidget {
   const WalkthroughPage({super.key});
 
@@ -594,7 +595,12 @@ class WalkthroughPage extends StatelessWidget {
 
 
             Center(
-              child: ElevatedButton(onPressed: () {}, child: 
+              child: ElevatedButton(onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const WalkthroughDisplayed()),
+                );
+              }, child: 
               Text('Start walkthrough')), //Open the actual walkthrough
             )
           ],
@@ -604,4 +610,137 @@ class WalkthroughPage extends StatelessWidget {
   }
 }
 
+class WalkthroughDisplayed extends StatelessWidget {
+  const WalkthroughDisplayed({super.key});
 
+@override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Gestures Walkthrough',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 25,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.black,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).pop(); // Navigate back to the previous page
+          },
+        ),
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [MyWidget.main1, MyWidget.main2],
+            stops: [0.0, 1.0],
+          ),
+        ),
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            
+            Center(
+              child: Text('PLAY/PAUSE SONG',
+              textAlign: TextAlign.justify, 
+              style: 
+              TextStyle(
+                color: Colors.white, fontSize: 20, fontWeight:FontWeight.bold,
+                ),),
+            ),
+            
+            SizedBox(height:20),
+
+            Text('To play or pause the song, double tap the screen',
+              textAlign: TextAlign.justify, 
+              style: 
+              TextStyle(
+                color: Colors.white, fontSize: 16, 
+                ),),
+            Icon(Icons.touch_app, color: Colors.purple.shade300,),
+
+            SizedBox(height:20),
+
+            Center(
+              child: Text('PLAY NEXT SONG',
+              textAlign: TextAlign.justify, 
+              style: 
+              TextStyle(
+                color: Colors.white, fontSize: 20, fontWeight:FontWeight.bold,
+                ),),
+            ),
+
+            SizedBox(height:20),
+
+            Text('To play the next song (skip current), simply swipe left',
+              textAlign: TextAlign.justify, 
+              style: 
+              TextStyle(
+                color: Colors.white, fontSize: 16, 
+                ),),
+            
+
+            Icon(Icons.arrow_back, color: Colors.purple.shade300,),
+
+
+            SizedBox(height:20),
+
+            Center(
+              child: Text('PLAY PREVIOUS SONG',
+              textAlign: TextAlign.justify, 
+              style: 
+              TextStyle(
+                color: Colors.white, fontSize: 20, fontWeight:FontWeight.bold,
+                ),),
+            ),
+
+            SizedBox(height:20),
+
+            Text('To play the previous song, simply swipe right',
+              textAlign: TextAlign.justify, 
+              style: 
+              TextStyle(
+                color: Colors.white, fontSize: 16, 
+                ),),
+
+                        Icon(Icons.arrow_forward, color: Colors.purple.shade300,),
+
+
+            SizedBox(height:20),
+
+            Center(
+              child: Text('OPEN HOMEPAGE',
+              textAlign: TextAlign.justify, 
+              style: 
+              TextStyle(
+                color: Colors.white, fontSize: 20, fontWeight:FontWeight.bold,
+                ),),
+            ),
+
+            SizedBox(height:20),
+
+            Text('To go back to homepage, swipe down (NOT AVAILABLE IN DANGER MODE)',
+              textAlign: TextAlign.justify, 
+              style: 
+              TextStyle(
+                color: Colors.white, fontSize: 16, 
+                ),),
+
+                        Icon(Icons.arrow_downward, color: Colors.purple.shade300,),
+
+
+
+          ],
+        ),
+      ),
+    );
+  }
+}
