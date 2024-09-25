@@ -43,9 +43,10 @@ class _ListeningPageState extends State<ListeningPage> {
 
   // bool isNightTime = false; //Required to disable some songs from playing at night time
   bool _isNightTime() {
-    final now = DateTime.now();
-    final hour = now.hour;
-    return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
+    return true; //test
+    // final now = DateTime.now();
+    // final hour = now.hour;
+    // return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
   }
 
   // create a global key to access the state of BreakPrompt in break-prompt.dart
@@ -77,6 +78,14 @@ class _ListeningPageState extends State<ListeningPage> {
       AudioSource.asset(
         'assets/audio/sad.mp3',
         tag: {'title': 'Skinny love', 'type': 'sad'},
+      ),
+      AudioSource.asset(
+        'assets/audio/the weeknd.mp3',
+        tag: {'title': 'Missed you', 'type': 'sad'},
+      ),
+      AudioSource.asset(
+        'assets/audio/I feel it.mp3',
+        tag: {'title': 'I feel it coming', 'type': 'upbeat'},
       ),
 
     ],
@@ -152,24 +161,23 @@ class _ListeningPageState extends State<ListeningPage> {
       // bool _isNightTime() {
       //   final now = DateTime.now();
       //   final hour = now.hour;
-      //   return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
+      //   return hour >= 8; // If any of these conditions is true then isnightime is true (its night time)
       // }
 
-      _audioPlayer.sequenceStateStream.listen((sequenceState) {
+      _audioPlayer.sequenceStateStream.listen((sequenceState) async {
         if (sequenceState != null) {
-          final currentSource = sequenceState.currentSource;
-          final tag = currentSource?.tag as Map<String, dynamic>?;
+          var currentSource = sequenceState.currentSource;
+          var tag = currentSource?.tag as Map<String, dynamic>?;
 
-          if (tag != null) {
-            final songType = tag['type'];
+        while (tag !=  null && tag['type'] ==  'sad' && _isNightTime()) { // For all the songs 
+          print('Skipping sad song at night time');
+          await _audioPlayer.seekToNext(); // Move to the next song
 
-            if (songType == 'sad' && _isNightTime()) {
-              _audioPlayer.seekToNext(); // Skip the song if it's sad and nighttime
-            }
-            else {
-              print('its not night time');
-            }
-          }
+          currentSource = _audioPlayer.sequenceState?.currentSource;
+          tag = currentSource?.tag as Map<String, dynamic>?; // get tag of another song
+          
+        }
+        
         }
       });
     });
