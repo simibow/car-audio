@@ -49,7 +49,7 @@ class _ListeningPageState extends State<ListeningPage> {
 
   // bool isNightTime = false; //Required to disable some songs from playing at night time
   bool _isNightTime() {
-    return true; //test
+    return false; //test
     // final now = DateTime.now();
     // final hour = now.hour;
     // return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
@@ -242,6 +242,12 @@ class _ListeningPageState extends State<ListeningPage> {
     }
     else if (command.toLowerCase() == "play the song") {
       _playSong();
+    }
+    else if (command.toLowerCase() == "increase the volume") {
+      _volumeController.setMediaVolume(100);
+    }
+    else if (command.toLowerCase() == "lower the volume") {
+      _volumeController.setMediaVolume(20);
     }
     else {
       print("Unrecognized command: $command");  // If nothing recognized
