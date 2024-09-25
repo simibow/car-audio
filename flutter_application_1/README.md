@@ -1,5 +1,6 @@
 # Flutter duo app
 
+Our focus was to create a music streaming app that can prevent accidents on the road by creating a safe UI and additional features to increase the safety of the driver. We aimed to create a UI that does not rely on buttons but instead focuses on gestures and voice commands as the main navigation mode. This is done to reduce the physical interaction of the driver with the app, especially the one requiring eye contact with the device. We hoped to design unique to the app features whose main aim is to minimize distractions on the road.
 
 ## Features
 
