@@ -11,7 +11,7 @@ The drowsiness system detecting whether the driver is tired or not works as expl
  2. If face is not detected, the driver is tired (fell asleep) 
 
  - The camera detects the eyes open or closed (*REQUIRES CLASSIFICATION MODE FROM MLKIT*):
-  1. If the eyes are closed (probability under 0.6) then warning is printed in the console
+  1. If the eyes are closed (probability under 0.6) then warning is printed in the console and displayed on the screen
   2. If eyes are open, all is well
 
  I researched a lot of packages and used:
@@ -27,6 +27,10 @@ Ideally, the app would detect how long the driver has been driving (check engine
 ### SPEED DETECTOR (DANGER MODE)
 
 ### VOLUME CHANGE BASED ON ELEVATION (DANGER MODE)
+
+### NIGHT TIME MODE
+
+At night time, sad songs are disabled from playing. Only upbeat songs play and the sad ones are being skipped.
 
 ### SPEECH TO TEXT
 
@@ -53,3 +57,17 @@ iOS: Xcode for iOS app building.
 ## Dependencies used 
 
 Flutter will get you everything you need! Use *flutter clean first*, to remove all pre-existing dependencies. Then use flutter pub get to get all required dependencies for the app.
+
+  cupertino_icons: ^1.0.6
+  camera: ^0.11.0+2
+  google_ml_kit: ^0.18.0 
+  permission_handler: ^11.3.1
+  image: ^4.2.0
+  image_picker: ^1.1.2
+  google_ml_face_detection: ^0.0.3
+  audioplayers: ^6.1.0
+  geolocator: ^13.0.1
+  just_audio: ^0.9.40
+  audio_service: ^0.18.15
+  mesh_gradient: ^1.3.7
+  speech_to_text: ^7.0.0
