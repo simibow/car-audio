@@ -171,13 +171,20 @@ class _ListeningPageState extends State<ListeningPage> {
 
         while (tag !=  null && tag['type'] ==  'sad' && _isNightTime()) { // For all the songs 
           print('Skipping sad song at night time');
-          await _audioPlayer.seekToNext(); // Move to the next song
+
+          await _audioPlayer.seekToNext();
+
+          // if (_swipeDirection == SwipeDirection.left) { // Need to implement being able to swipe and skip, detect which side 
+          //   await _audioPlayer.seekToNext();
+          // } 
+          // else if (_swipeDirection == SwipeDirection.right) {
+          //   await _audioPlayer.seekToPrevious();
+          // }
 
           currentSource = _audioPlayer.sequenceState?.currentSource;
           tag = currentSource?.tag as Map<String, dynamic>?; // get tag of another song
           
-        }
-        
+          }
         }
       });
     });
@@ -223,14 +230,34 @@ class _ListeningPageState extends State<ListeningPage> {
       if (currentIndex == totalPlaylistSongs - 1) {
         _audioPlayer.seek(Duration.zero, index: 0);
       }
-      else { // otherwise go to the next song
-        _audioPlayer.seekToNext();
+      else {
+      // Move to next song 
+         _audioPlayer.seekToNext();
+    }
+  }  else if (details.primaryVelocity! > 0) {
+    // If it's nighttime and the current song is sad
+    if (_isNightTime() && currentIndex != null) {
+      // Loop to find a non-sad song
+      int previousIndex = currentIndex - 1;
+      while (previousIndex >= 0) {
+        var previousSource = _playlist.sequence[previousIndex];
+        var tag = previousSource.tag as Map<String, dynamic>?;
+
+        // If the previous song is not sad, skip to it
+        if (tag != null && tag['type'] != 'sad') {
+          _audioPlayer.seekToPrevious(); // Go to the previous song
+          break;
+        }
+
+        previousIndex--; // Move to the previous index
       }
-    } else if (details.primaryVelocity! > 0) {
-      // On swipe from left to right go to previous song
+    } else {
+      // If not night or current song is not sad, simply go to the previous song
       _audioPlayer.seekToPrevious();
     }
+    
   }
+}
 
   void _onVerticalDragEnd(DragEndDetails details){
 

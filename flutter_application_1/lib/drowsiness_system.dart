@@ -19,7 +19,7 @@ Future<bool> detectFaces(XFile imageFile) async {
   final inputImage = InputImage.fromFilePath(imageFile.path);
   final List<Face> faces = await faceDetector.processImage(inputImage); // Process the image taken
   bool _showDrowsinessWarning = false;
-final AudioPlayer _audioPlayer = AudioPlayer(); // Initialize the sound
+  final AudioPlayer _audioPlayer = AudioPlayer(); // Initialize the sound
 
   // Play the alert sound
   Future<void> _playAlertSound() async {
@@ -114,7 +114,21 @@ class TakePictureScreenState extends State<TakePictureScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detect the face')),
+      appBar: AppBar(title: const Text('Detect the face',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 25,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.black,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).pop(); // Navigate back to the previous page
+          },
+        ),),
       body: FutureBuilder<void>(
         future: _initializeControllerFuture,
         builder: (context, snapshot) {
@@ -143,8 +157,17 @@ class TakePictureScreenState extends State<TakePictureScreen> {
             print(e); // Print errors that took place when we were taking the picture
           }
         },
-        child: const Icon(Icons.camera_alt), // Simply display a camera icon in the button
-      ),
+        child: Container(
+            decoration: BoxDecoration(
+            color: Color(0xFF3A105C), // Background color
+            ),
+            padding: const EdgeInsets.all(16.0), // Padding around the icon
+            child: const Icon(
+              Icons.camera_alt,
+              color: Colors.white, // Icon color
+            ),
+          ),
+        ),
     );
   }
 }
@@ -183,7 +206,22 @@ class _DisplayPictureScreenState extends State<DisplayPictureScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Display result')),
+      appBar: AppBar(
+        title: const Text('Display result',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 25,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.black,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).pop(); // Navigate back to the previous page
+          },
+        ),),
       body: FutureBuilder<bool>(
         future: _detectFacesFuture,
         builder: (context, snapshot) {
