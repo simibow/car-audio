@@ -10,26 +10,26 @@ import 'main.dart';
 import 'drowsiness_system.dart';
 import 'speechText.dart';
 
-void main() {
-  runApp(
-    const MaterialApp(
-      title: 'Landing page',
-      home: MyWidget(),
-    ),
-  );
-}// test
+// void main() {
+//   runApp(
+//     const MaterialApp(
+//       title: 'Landing page',
+//       home: HomePageReal(),
+//     ),
+//   );
+// }// test
 
-class MyWidget extends StatefulWidget {
-  const MyWidget({super.key});
+class HomePageReal extends StatefulWidget {
+  const HomePageReal({super.key});
   
   static const Color main1 = Color(0xFF2A030E); // Dark black
   static const Color main2 = Color(0xFF3A105C); // Dark blue
   static const Color main3 = Color(0x8D86C9);   
   @override
-  State<MyWidget> createState() => _MyWidgetState();
+  State<HomePageReal> createState() => _MyWidgetState();
 }
 
-class _MyWidgetState extends State<MyWidget> {
+class _MyWidgetState extends State<HomePageReal> {
   int _selectedIndex = 0;
 
   Future<void> _onItemTapped(int index) async { // Bottom navigation open
@@ -96,7 +96,7 @@ class _MyWidgetState extends State<MyWidget> {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [MyWidget.main1, MyWidget.main2],
+                  colors: [HomePageReal.main1, HomePageReal.main2],
                   stops: [0.0, 1.0],
                 ),
               ),
@@ -391,7 +391,7 @@ class SettingsPage extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [MyWidget.main1, MyWidget.main2],
+            colors: [HomePageReal.main1, HomePageReal.main2],
             stops: [0.0, 1.0],
           ),
         ),
@@ -408,7 +408,7 @@ class SettingsPage extends StatelessWidget {
             ElevatedButton(
               onPressed: null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: MyWidget.main2, // Set the background color to purple
+                backgroundColor: HomePageReal.main2, // Set the background color to purple
               ),
 
               child: Row(
@@ -428,7 +428,7 @@ class SettingsPage extends StatelessWidget {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: MyWidget.main2, // Set the background color to purple
+                backgroundColor: HomePageReal.main2, // Set the background color to purple
               ),
    
               child: Row(
@@ -450,7 +450,7 @@ class SettingsPage extends StatelessWidget {
             ElevatedButton(
               onPressed: null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: MyWidget.main2, // Set the background color to purple
+                backgroundColor: HomePageReal.main2, // Set the background color to purple
               ),
         
               child: Row(
@@ -465,7 +465,7 @@ class SettingsPage extends StatelessWidget {
             ElevatedButton(
               onPressed: null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: MyWidget.main2, // Set the background color to purple
+                backgroundColor: HomePageReal.main2, // Set the background color to purple
               ),
            
               child: Row(
@@ -480,7 +480,7 @@ class SettingsPage extends StatelessWidget {
             ElevatedButton(
               onPressed: null,
              style: ElevatedButton.styleFrom(
-                backgroundColor: MyWidget.main2, // Set the background color to purple
+                backgroundColor: HomePageReal.main2, // Set the background color to purple
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -501,7 +501,7 @@ class SettingsPage extends StatelessWidget {
             ElevatedButton(
               onPressed:null,
              style: ElevatedButton.styleFrom(
-                backgroundColor: MyWidget.main2, // Set the background color to purple
+                backgroundColor: HomePageReal.main2, // Set the background color to purple
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -515,7 +515,7 @@ class SettingsPage extends StatelessWidget {
             ElevatedButton(
               onPressed: null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: MyWidget.main2, // Set the background color to purple
+                backgroundColor: HomePageReal.main2, // Set the background color to purple
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -562,7 +562,7 @@ class WalkthroughPage extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [MyWidget.main1, MyWidget.main2],
+            colors: [HomePageReal.main1, HomePageReal.main2],
             stops: [0.0, 1.0],
           ),
         ),
@@ -642,7 +642,7 @@ class WalkthroughDisplayed extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [MyWidget.main1, MyWidget.main2],
+              colors: [HomePageReal.main1, HomePageReal.main2],
               stops: [0.0, 1.0],
             ),
           ),
@@ -749,7 +749,7 @@ class WalkthroughDisplayed extends StatelessWidget {
               Center(child: ElevatedButton(
                 onPressed: () {}, 
                 style:ElevatedButton.styleFrom(
-                  backgroundColor: MyWidget.main1), 
+                  backgroundColor: HomePageReal.main1), 
                   child: Text('Open Homepage', 
                   style: TextStyle( color: Colors.white,))))
 

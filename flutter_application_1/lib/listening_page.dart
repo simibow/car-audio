@@ -15,6 +15,7 @@ import 'volume_utils.dart';
 import 'volume_controller.dart';
 import 'location_utils.dart';
 import 'circle-animation.dart';
+import 'homepage.dart';
 import 'break-prompt.dart';
 
 
@@ -251,7 +252,7 @@ class _ListeningPageState extends State<ListeningPage> {
         if (isDeviceStatic) {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => HomePageTest()),
+            MaterialPageRoute(builder: (context) => HomePageReal()),
           );
         }
       } else {
