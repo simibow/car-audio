@@ -4,6 +4,8 @@ import 'package:google_ml_kit/google_ml_kit.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 // import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
+import 'package:audioplayers/audioplayers.dart';
+
 import 'dart:io';
 import 'homepage.dart';
 // Initializing the face detector from ML Kit used https://pub.dev/packages/google_ml_kit
@@ -17,10 +19,17 @@ Future<bool> detectFaces(XFile imageFile) async {
   final inputImage = InputImage.fromFilePath(imageFile.path);
   final List<Face> faces = await faceDetector.processImage(inputImage); // Process the image taken
   bool _showDrowsinessWarning = false;
+final AudioPlayer _audioPlayer = AudioPlayer(); // Initialize the sound
+
+  // Play the alert sound
+  Future<void> _playAlertSound() async {
+    await _audioPlayer.play(AssetSource('alert.mp3'));
+  }
 
     if (faces.isEmpty) { // If no faces found
       print('No faces detected.'); // Assume the driver fell asleep - show warning
       _showDrowsinessWarning = true;
+      _playAlertSound();
     } else { // If face found
       print('Face detected.'); // Print in the console whether it detected the face or not
 
@@ -37,6 +46,7 @@ Future<bool> detectFaces(XFile imageFile) async {
           if (leftEyeOpenProbability <= 0.6 && rightEyeOpenProbability <= 0.6) { // Less than 0.6 probably means they have eyes closed according to docs
             print('Both eyes are likely closed or partially closed. You should take a break! You are falling asleep.');
             _showDrowsinessWarning = true;
+            _playAlertSound();
           } else {
             print('Eyes are open and active.'); // No issue, continue driving
           }
