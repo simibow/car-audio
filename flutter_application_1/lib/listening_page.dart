@@ -16,6 +16,8 @@ import 'volume_controller.dart';
 import 'location_utils.dart';
 import 'circle-animation.dart';
 import 'homepage.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'break-prompt.dart';
 
 
@@ -29,6 +31,10 @@ class ListeningPage extends StatefulWidget {
 }
 
 class _ListeningPageState extends State<ListeningPage> {
+
+  late SpeechToText _speech;
+  bool _isListening = false; // Listening to speech only when necessary
+  String _text = "Press the button to start speaking"; // It isn't hardcoded because the text changes as we speak
   
   // initialize variables
   // elevation measuring related vars
@@ -108,6 +114,8 @@ class _ListeningPageState extends State<ListeningPage> {
   @override
   void initState() {
     super.initState();
+    _speech = SpeechToText(); // Speech will be initialized here
+    _requestPermission();
     // Create an instance of VolumeController
     _volumeController = VolumeController(); 
     // Listen for volume changes
@@ -188,6 +196,73 @@ class _ListeningPageState extends State<ListeningPage> {
         }
       });
     });
+  }
+
+  Future<void> _requestPermission() async {
+    final status = await Permission.microphone.request(); // Get microphone permission
+    if (status.isGranted) {
+      print('Permission granted'); // Permission granted
+    } else {
+      print('Permission denied'); // permission denied
+    }
+  }
+
+  void _listen() async {
+    if (!_isListening) { // checks if it's not currently listening
+      bool available = await _speech.initialize();
+
+      if (available) {
+        setState(() => _isListening = true); // If speech available then start listening
+        _speech.listen(
+          onResult: (result) {
+            setState(() {
+              _text = result.recognizedWords; // The speech is then printed in the same text field
+              _handleVoiceCommand(_text); // Recognize prompts
+            });
+          },
+        );
+      }
+    } else {
+      setState(() => _isListening = false); // Stop listening
+      _text = "Press the button to start speaking"; // Revert it back to the hint text
+      _speech.stop(); 
+    }
+  }
+
+    // Recognize and handle specific voice commands with specific prompts
+  void _handleVoiceCommand(String command) {
+    if (command.toLowerCase() == "play next song") {
+      _playNextSong(); // If the certain command is given then perform function
+    } 
+    else if (command.toLowerCase() == "pause the song") {
+      _pauseSong();
+    } 
+    else if (command.toLowerCase() == "play previous song") {
+      _playPreviousSong();
+    }
+    else if (command.toLowerCase() == "play the song") {
+      _playSong();
+    }
+    else {
+      print("Unrecognized command: $command");  // If nothing recognized
+    }
+  }
+
+  void _playNextSong() { 
+    _audioPlayer.seekToNext();
+    print("Playing next song..."); // Might add functionality after, for now just printing (to know that the prompt was recognized)
+  }
+  void _playPreviousSong() {
+    _audioPlayer.seekToPrevious();
+    print("Playing previous song..");
+  }
+  void _pauseSong() {
+    _audioPlayer.pause();
+    print("Pausing the song...");
+  }
+  void _playSong() {
+    _audioPlayer.play();
+    print("Playing the song...");
   }
 
   void _onHorizontalDragStart(DragStartDetails details) {
@@ -394,12 +469,12 @@ class _ListeningPageState extends State<ListeningPage> {
     );
   }
 
-  bool _isVoiceCommandActive = false;
- void _toggleTextField() {
-    setState(() {
-      _isVoiceCommandActive = !_isVoiceCommandActive; // Toggle visibility of TextField/activation of the voice command
-    });
-  }
+//   bool _isVoiceCommandActive = false;
+//  void _toggleTextField() {
+//     setState(() {
+//       _isVoiceCommandActive = !_isVoiceCommandActive; // Toggle visibility of TextField/activation of the voice command
+//     });
+//   }
 
   String _formatAudioDuration(Duration duration) {
     String twoDigits(int n) => n.toString().padLeft(2, '0');
@@ -632,13 +707,13 @@ class _ListeningPageState extends State<ListeningPage> {
                   ),
 
                   IconButton(
-                    icon: Icon(Icons.mic, size: 50, color: Colors.white), //Activating of the voice command (hide, unhide)
-                    onPressed: _toggleTextField,
+                    icon: Icon(Icons.mic, size: 50, color: _isListening ? Colors.purple : Colors.white,), //Activating of the voice command (hide, unhide)
+                    onPressed: _listen,
                   ),
 
-                if (_isVoiceCommandActive)
+                if (_isListening)
                   TextField(
-                    controller: TextEditingController(), // Display what is being said, being updated all the time
+                    controller: TextEditingController(text:_text), // Display what is being said, being updated all the time
                     maxLines: null,
                     style: const TextStyle(color: Colors.white), // Change text color to white
                     decoration: InputDecoration(
