@@ -394,6 +394,13 @@ class _ListeningPageState extends State<ListeningPage> {
     );
   }
 
+  bool _isVoiceCommandActive = false;
+ void _toggleTextField() {
+    setState(() {
+      _isVoiceCommandActive = !_isVoiceCommandActive; // Toggle visibility of TextField/activation of the voice command
+    });
+  }
+
   String _formatAudioDuration(Duration duration) {
     String twoDigits(int n) => n.toString().padLeft(2, '0');
     final minutes = twoDigits(duration.inMinutes.remainder(60));
@@ -403,6 +410,7 @@ class _ListeningPageState extends State<ListeningPage> {
 
   @override
   Widget build(BuildContext context) {
+    
 
     // Define gradient points based on the elevation
     List<MeshGradientPoint> gradientPoints = elevation != null && elevation! > 20
@@ -622,9 +630,24 @@ class _ListeningPageState extends State<ListeningPage> {
                     color: Colors.white,
                   ),
                   ),
-        
-                  
-                  const SizedBox(height: 20),
+
+                  IconButton(
+                    icon: Icon(Icons.mic, size: 50, color: Colors.white), //Activating of the voice command (hide, unhide)
+                    onPressed: _toggleTextField,
+                  ),
+
+                if (_isVoiceCommandActive)
+                  TextField(
+                    controller: TextEditingController(), // Display what is being said, being updated all the time
+                    maxLines: null,
+                    style: const TextStyle(color: Colors.white), // Change text color to white
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(borderSide: const BorderSide(color: Colors.white), // Set border color to white
+                      ),
+                    ),
+                  ),
+                
+                  // const SizedBox(height: 20),
       
                   // mock button to the home page to test the drive mode detection
                   // SizedBox(
