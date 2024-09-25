@@ -571,24 +571,31 @@ class WalkthroughPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             
-            Center(
-              child: Text('To make your driving experience even safer, we created a gesture based solution.',
-              textAlign: TextAlign.justify, 
-              style: 
-              TextStyle(
-                color: Colors.white, fontSize: 16, 
-                ),),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Center(
+                child: Text('To make your driving experience even safer, we created a gesture based solution.',
+                textAlign: TextAlign.center, 
+                style: 
+                TextStyle(
+                  color: Colors.white, fontSize: 16, 
+                  ),),
+              ),
             ),
 
             SizedBox(height:80),
 
-            Center(
-              child: Text('Find out how to play, skip and repeat your favorite songs', 
-              textAlign: TextAlign.justify,
-              style: 
-              TextStyle(
-                color: Colors.purple.shade300, fontSize: 30
-                ),),
+            Padding(
+              padding: const EdgeInsets.all(15.0),
+              child: Center(
+                child: Text('FIND OUT HOW TO SKIP, PLAY AND REPEAT YOUR FAVORITE SONGS', 
+                textAlign: TextAlign.left,
+                
+                style: 
+                TextStyle(
+                  color: Colors.purple.shade300, fontSize: 30, fontWeight: FontWeight.bold,
+                  ),),
+              ),
             ),
 
             SizedBox(height:80),
@@ -600,8 +607,10 @@ class WalkthroughPage extends StatelessWidget {
                   context,
                   MaterialPageRoute(builder: (context) => const WalkthroughDisplayed()),
                 );
-              }, child: 
-              Text('Start walkthrough')), //Open the actual walkthrough
+              }, style:ElevatedButton.styleFrom(
+                  backgroundColor: HomePageReal.main1), 
+              child: 
+              Text('Start walkthrough', style: TextStyle(color: Colors.white),)), //Open the actual walkthrough
             )
           ],
         ),

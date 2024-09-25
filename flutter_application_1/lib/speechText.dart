@@ -81,27 +81,56 @@ class _VoiceCommandSystemState extends State<VoiceCommandSystem> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('THE APP'),
+        backgroundColor: Colors.black,
+          centerTitle: true,
+          title: const Text(
+            'THE APP',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
+            ),
+            
+          ),  
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).pop(); // Navigate back to the previous page
+          },
+        ),      
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: <Widget>[
-            TextField(
-              controller: TextEditingController(text: _text), // Display what is being said, being updated all the time
-              maxLines: null,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(),
-                // hintText: 'Speech-to-text output will appear here',
-              ),
-            ),
-            SizedBox(height: 20),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF2A030E),  Color(0xFF3A105C),], // Corrected color format
+            stops: [0.0, 1.0],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: <Widget>[
+              TextField(
+                controller: TextEditingController(text: _text), // Display what is being said, being updated all the time
+                maxLines: null,
+                style: const TextStyle(color: Colors.white), // Change text color to white
 
-            ElevatedButton(
-              onPressed: _listen,
-              child: Text(_isListening ? 'Stop Listening' : 'Start Listening'), // Depending on whether the microphone is working or not, different text is displayed in the button
-            ),
-          ],
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(borderSide: const BorderSide(color: Colors.white), // Set border color to white
+                  ),
+                ),
+              ),
+              SizedBox(height: 20),
+        
+              ElevatedButton(
+                onPressed: _listen,
+                
+                child: Text(_isListening ? 'Stop Listening' : 'Start Listening'), // Depending on whether the microphone is working or not, different text is displayed in the button
+              ),
+            ],
+          ),
         ),
       ),
     );
