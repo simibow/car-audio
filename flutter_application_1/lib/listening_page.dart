@@ -49,7 +49,7 @@ class _ListeningPageState extends State<ListeningPage> {
 
   // bool isNightTime = false; //Required to disable some songs from playing at night time
   bool _isNightTime() {
-    return false; //test
+    return true; //test
     // final now = DateTime.now();
     // final hour = now.hour;
     // return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
@@ -316,27 +316,7 @@ class _ListeningPageState extends State<ListeningPage> {
          _audioPlayer.seekToNext();
     }
   }  else if (details.primaryVelocity! > 0) {
-    // If it's nighttime and the current song is sad
-    if (_isNightTime() && currentIndex != null) {
-      // Loop to find a non-sad song
-      int previousIndex = currentIndex - 1;
-      while (previousIndex >= 0) {
-        var previousSource = _playlist.sequence[previousIndex];
-        var tag = previousSource.tag as Map<String, dynamic>?;
-
-        // If the previous song is not sad, skip to it
-        if (tag != null && tag['type'] != 'sad') {
-          _audioPlayer.seekToPrevious(); // Go to the previous song
-          break;
-        }
-
-        previousIndex--; // Move to the previous index
-      }
-    } else {
-      // If not night or current song is not sad, simply go to the previous song
       _audioPlayer.seekToPrevious();
-    }
-    
   }
 }
 
