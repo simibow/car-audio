@@ -557,62 +557,72 @@ class WalkthroughPage extends StatelessWidget {
           },
         ),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [HomePageReal.main1, HomePageReal.main2],
-            stops: [0.0, 1.0],
+      body: Align(
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [HomePageReal.main1, HomePageReal.main2],
+              stops: [0.0, 1.0],
+            ),
           ),
-        ),
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Center(
-                child: Text('To make your driving experience even safer, we created a gesture based solution.',
-                textAlign: TextAlign.center, 
-                style: 
-                TextStyle(
-                  color: Colors.white, fontSize: 16, 
-                  ),),
+          padding: EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+
+                            SizedBox(height: 40,),
+
+        
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Center(child: Icon(Icons.help_center, color: Colors.white, size: 150,)),
               ),
-            ),
-
-            SizedBox(height:80),
-
-            Padding(
-              padding: const EdgeInsets.all(15.0),
-              child: Center(
-                child: Text('FIND OUT HOW TO SKIP, PLAY AND REPEAT YOUR FAVORITE SONGS', 
-                textAlign: TextAlign.left,
-                
-                style: 
-                TextStyle(
-                  color: Colors.purple.shade300, fontSize: 30, fontWeight: FontWeight.bold,
-                  ),),
+        
+              SizedBox(height: 10,),
+        
+              Padding(
+                padding: const EdgeInsets.all(15.0),
+                child: Center(
+                  child: Text('FIND OUT HOW TO SKIP, PLAY AND REPEAT YOUR FAVORITE SONGS', 
+                  textAlign: TextAlign.center,
+                  
+                  style: 
+                  TextStyle(
+                    color: Colors.white, fontSize: 20
+                    , fontWeight: FontWeight.bold,
+                    ),),
+                ),
               ),
-            ),
-
-            SizedBox(height:80),
-
-
-            Center(
-              child: ElevatedButton(onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const WalkthroughDisplayed()),
-                );
-              }, style:ElevatedButton.styleFrom(
-                  backgroundColor: HomePageReal.main1), 
-              child: 
-              Text('Start walkthrough', style: TextStyle(color: Colors.white),)), //Open the actual walkthrough
-            )
-          ],
+              
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Center(
+                  child: Text('To make your driving experience even safer, we created a gesture based solution.',
+                  textAlign: TextAlign.center, 
+                  style: 
+                  TextStyle(
+                    color: Colors.white, fontSize: 16, 
+                    ),),
+                ),
+              ),
+        
+              SizedBox(height: 50,),
+        
+              Center(
+                child: ElevatedButton(onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const WalkthroughDisplayed()),
+                  );
+                }, style:ElevatedButton.styleFrom(
+                    backgroundColor: Color(0xFF8D86C9)), 
+                child: 
+                Text('Start walkthrough', style: TextStyle(color: Colors.white),)), //Open the actual walkthrough
+              )
+            ],
+          ),
         ),
       ),
     );
@@ -743,22 +753,28 @@ class WalkthroughDisplayed extends StatelessWidget {
                   color: Colors.white, fontSize: 16, 
                   ),),
         
-              Center(child: Icon(Icons.arrow_downward, color: Colors.purple.shade300,size:70)),
+              Center(child: Icon(Icons.arrow_upward, color: Colors.purple.shade300,size:70)),
               Divider(height: 20,),
-        
-              Text('You are ready to play your favorite sounds..',
-                textAlign: TextAlign.justify, 
+
+              SizedBox(height:60),
+
+              Text('You are now ready to play your favorite sounds..',
+                textAlign: TextAlign.center, 
                 style: 
                 TextStyle(
-                  color: Colors.white, fontSize: 22, 
+                  color: Colors.white, fontSize: 20,fontWeight: FontWeight.bold
                 ),),
-            SizedBox(height:20),
 
+             SizedBox(height:60),
 
               Center(child: ElevatedButton(
-                onPressed: () {}, 
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const HomePageReal()),
+                  );}, 
                 style:ElevatedButton.styleFrom(
-                  backgroundColor: HomePageReal.main1), 
+                  backgroundColor: Color(0xFF8D86C9)), 
                   child: Text('Open Homepage', 
                   style: TextStyle( color: Colors.white,))))
 
