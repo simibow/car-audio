@@ -19,6 +19,7 @@ import 'homepage.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'break-prompt.dart';
+import 'waveform-ani.dart';
 
 
 class ListeningPage extends StatefulWidget {
@@ -124,7 +125,7 @@ class _ListeningPageState extends State<ListeningPage> {
         _currentVolume = volume;
       });
     });
-    // to add
+    // get the media volume level; troubleshooting function
     Future<void> _getVolume() async {
       int volume = await _volumeController.getVolume();
       setState(() {
@@ -135,8 +136,10 @@ class _ListeningPageState extends State<ListeningPage> {
     _getVolume();
     // Fetch the location and elevation data when the widget is initialized
     _startLocationUpdates();
+    // create an instance of the audio player
     _audioPlayer = AudioPlayer();
     //print('Initializing playlist...');
+    // init the player and log the media volume in the console
     _initPlaylist().then((_) {
       //print('Playlist initialized');
       _printCurrentMediaVolume();
@@ -146,15 +149,16 @@ class _ListeningPageState extends State<ListeningPage> {
     _audioPlayer.durationStream.listen((duration) {
       //print('Total duration updated: $duration');
       setState(() {
-        _totalAudioDuration = duration;
-        _printCurrentMediaVolume();
+        _totalAudioDuration = duration; // set the total duration of the track (e.g. the 3:56 in 0:03/3:56 below the song name)
+        _printCurrentMediaVolume(); // print changes in the media volume level in the console
       });
     });
 
     _audioPlayer.positionStream.listen((position) {
       //print('Current position updated: $position');
       setState(() {
-        _currentAudioPosition = position;
+        _currentAudioPosition = position; // set the current timestamp in the track (e.g. the 0:03 in 0:03/3:56 below the song name)
+
       });
     });
 
@@ -370,6 +374,7 @@ class _ListeningPageState extends State<ListeningPage> {
     }
   }
 
+
   @override
   void dispose() {
     _positionStreamSubscription?.cancel();
@@ -522,7 +527,7 @@ class _ListeningPageState extends State<ListeningPage> {
         // purple color in the off-center
         MeshGradientPoint(
           position: const Offset(0.5, 0.6),
-          color: const Color(0xFF190028), // 0xFF800E13, 0.2, 0.9
+          color: const Color(0xFF3A015C), // 0xFF800E13, 0.2, 0.9, , 0xFF190028
         ),
         ];
 
@@ -547,6 +552,28 @@ class _ListeningPageState extends State<ListeningPage> {
                 options: MeshGradientOptions(),
               ),
             ),
+            // position the mode(drive/static) at the top-right corner of the screen
+            Positioned(
+              top: 50, // Distance from the top
+              right: 10, // Distance from the right
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,  // Align content to the right
+                children: [
+                  const Text(
+                    'Mode',
+                    style: TextStyle(
+                      color: Color(0xBCFFFFFF),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Icon(
+                    _iconMode,
+                    size: 30.0,
+                    color: const Color(0xBCFFFFFF),
+                  ),
+                ],
+              ),
+            ),
             // page content
             Center(
               child: Column(
@@ -555,93 +582,110 @@ class _ListeningPageState extends State<ListeningPage> {
                 children: [
                   const SizedBox(height: 50),
 
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: EdgeInsets.only(right: 10.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text(
-                            'Mode',
-                            style: TextStyle(
-                              color: Color(0xBCFFFFFF),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Icon(
-                            _iconMode,
-                            size: 30.0,
-                            color: const Color(0xBCFFFFFF),
-                          ),
-                        ]
-                      ),
-                    )
-                  ),
+                  // Align(
+                  //   alignment: Alignment.centerRight,
+                  //   child: Padding(
+                  //     padding: EdgeInsets.only(right: 10.0),
+                  //     child: Column(
+                  //       mainAxisAlignment: MainAxisAlignment.center,
+                  //       children: [
+                  //         const Text(
+                  //           'Mode',
+                  //           style: TextStyle(
+                  //             color: Color(0xBCFFFFFF),
+                  //           ),
+                  //         ),
+                  //         const SizedBox(height: 8),
+                  //         Icon(
+                  //           _iconMode,
+                  //           size: 30.0,
+                  //           color: const Color(0xBCFFFFFF),
+                  //         ),
+                  //       ]
+                  //     ),
+                  //   ),
+                  // ),
 
-                  Expanded( // container with the song title and the timestamp in the song
-                    // flex: 4,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        StreamBuilder<SequenceState?>(
-                        stream: _audioPlayer.sequenceStateStream,
-                        builder: (context, snapshot) {
-                          final state = snapshot.data;
-                          if (state == null) {
-                            print('SequenceState is null');
-                            return const SizedBox(); // no track loaded
-                          }
-                          
-                          if (state?.sequence.isEmpty ?? true) {
-                            print('Sequence is empty');
-                            return const SizedBox(); // no songs in playlist
-                          }
-                          final currentSource = state.currentSource;
-                          // if (currentSource == null) {
-                          //   print('No current source available');
-                          //   return const Text('No source available');
-                          // }
-                          if (currentSource?.tag == null || currentSource!.tag is! Map<String, dynamic>) {
-                            // if no tag or invalid formatting display a message
-                            return const Text(
-                              'No title available',
-                              style: TextStyle(
-                                fontSize: 24,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            );
-                          }
-        
-                          // get title from tag
-                          final title = (currentSource!.tag as Map<String, dynamic>)['title'] as String;
-                          return Text(
-                            title,
-                            style: const TextStyle(
+
+                  // container with the song's title and timestamp
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      StreamBuilder<SequenceState?>(
+                      stream: _audioPlayer.sequenceStateStream,
+                      builder: (context, snapshot) {
+                        final state = snapshot.data;
+                        if (state == null) {
+                          print('SequenceState is null');
+                          return const SizedBox(); // no track loaded
+                        }
+                        
+                        if (state?.sequence.isEmpty ?? true) {
+                          print('Sequence is empty');
+                          return const SizedBox(); // no songs in playlist
+                        }
+                        final currentSource = state.currentSource;
+                        // if (currentSource == null) {
+                        //   print('No current source available');
+                        //   return const Text('No source available');
+                        // }
+                        if (currentSource?.tag == null || currentSource!.tag is! Map<String, dynamic>) {
+                          // if no tag or invalid formatting display a message
+                          return const Text(
+                            'No title available',
+                            style: TextStyle(
                               fontSize: 24,
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
                             ),
-                            textAlign: TextAlign.center,
                           );
-                        },
-                        ),
-  
-                        // display the timestamp in the audio and its total duration
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
-                            style: const TextStyle(fontSize: 18, color: Colors.white),
+                        }
+                          
+                        // get title from tag
+                        final title = (currentSource!.tag as Map<String, dynamic>)['title'] as String;
+                        return Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
                           ),
+                          textAlign: TextAlign.center,
+                        );
+                      },
+                      ),
+                    
+                      // display the timestamp in the audio and its total duration
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(
+                          '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
+                          style: const TextStyle(fontSize: 18, color: Colors.white),
                         ),
-                      ]
-                    ),
+                      ),
+                    ]
                   ),
 
+                  const SizedBox(height: 20),
+
+                  Stack(
+                    alignment: Alignment.center, // Ensure the Stack itself is centered
+                    children: [
+                      // Ensure PulsatingCircles stays centered
+                      Align(
+                        alignment: Alignment.center,
+                        child: PulsatingCircles(elevation: elevation),
+                      ),
+                      
+                      // Center the MusicVisualizer inside the PulsatingCircles
+                      Align(
+                        alignment: Alignment.center,
+                        child: MusicVisualizer(),
+                      ),
+                    ],
+                  ),
       
-                  PulsatingCircles(elevation: elevation),
+                  
 
                   // BreakPrompt(isDeviceStatic: isDeviceStatic),
 
