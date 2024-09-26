@@ -4,12 +4,12 @@ class WaveformAni extends StatefulWidget {
   const WaveformAni({
     Key? key,
     required this.duration,
-    // required this.heightFactor
+    required this.isPlaying
     
   }) : super(key: key);
 
   final int duration;
-  //final double heightFactor;
+  final bool isPlaying;
 
   @override
   _WaveformAniState createState() => _WaveformAniState();
@@ -27,11 +27,26 @@ class _WaveformAniState extends State<WaveformAni> with SingleTickerProviderStat
     final curvedAnimation = CurvedAnimation(parent: animationController, curve:Curves.decelerate);
 
     animation = Tween<double>(begin:0, end:100).animate(curvedAnimation)..addListener(() {
-      setState(() {
-        
-      });
+      setState(() {});
     });
-    animationController.repeat(reverse:true);
+
+    // Start the animation if `isPlaying` is true at the start
+    if (widget.isPlaying) {
+      animationController.repeat(reverse: true);
+    }
+    //animationController.repeat(reverse:true);
+  }
+ 
+  @override
+  void didUpdateWidget(WaveformAni oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isPlaying != widget.isPlaying) {
+      if (widget.isPlaying) {
+        animationController.repeat(reverse: true); // Resume animation
+      } else {
+        animationController.stop(); // Pause the animation
+      }
+    }
   }
 
   @override
@@ -72,13 +87,17 @@ class MusicVisualizer extends StatelessWidget {
   //List<Color> colors = [Colors.blueAccent, Colors.greenAccent, Colors.redAccent, Colors.yellowAccent];
   List<int> duration = [900, 700, 600, 800, 500];
 
+  final bool isPlaying; // determines if a song is playing at the moment
+  MusicVisualizer({required this.isPlaying});
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(left: 50.0, right: 50.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: new List<Widget>.generate(8, (index) => WaveformAni(duration: duration[index % 5])), //, color: colors[index%4]
+        children: new List<Widget>.generate(8, (index) => 
+        WaveformAni(duration: duration[index % 5], isPlaying: isPlaying,))
       ),
     );
   }

@@ -48,6 +48,9 @@ class _ListeningPageState extends State<ListeningPage> {
   Duration _currentAudioPosition = Duration.zero;
   int _currentVolume = 0;
 
+  // waveform animation related vars
+  bool _isPlaying = false;
+
   // bool isNightTime = false; //Required to disable some songs from playing at night time
   bool _isNightTime() {
     return true; //test
@@ -369,8 +372,12 @@ class _ListeningPageState extends State<ListeningPage> {
     // On double tap pause and/or resume the song
     if (_audioPlayer.playing) {
       _audioPlayer.pause();
+      setState(() {
+        _isPlaying = false;
+      });
     } else {
       _audioPlayer.play();
+      _isPlaying = true;
     }
   }
 
@@ -527,7 +534,7 @@ class _ListeningPageState extends State<ListeningPage> {
         // purple color in the off-center
         MeshGradientPoint(
           position: const Offset(0.5, 0.6),
-          color: const Color(0xFF3A015C), // 0xFF800E13, 0.2, 0.9, , 0xFF190028
+          color: const Color(0xFF0C0014), //  , 0xFF190028, light - 0xFF3A015C
         ),
         ];
 
@@ -680,7 +687,7 @@ class _ListeningPageState extends State<ListeningPage> {
                       // Center the MusicVisualizer inside the PulsatingCircles
                       Align(
                         alignment: Alignment.center,
-                        child: MusicVisualizer(),
+                        child: MusicVisualizer(isPlaying: _isPlaying),
                       ),
                     ],
                   ),
