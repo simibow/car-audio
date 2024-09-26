@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 //import 'package:google_ml_kit/google_ml_kit.dart';
 //import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_application_1/listening_page.dart';
 // import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
 import 'dart:io';
 import 'main.dart';
 import 'drowsiness_system.dart';
 import 'speechText.dart';
+import 'listening_page.dart';
 
 // void main() {
 //   runApp(
@@ -56,7 +58,7 @@ class _MyWidgetState extends State<HomePageReal> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => VoiceCommandSystem() )); // Navigate to the speech to text area
+          builder: (context) => ListeningPage(title: 'Listening Page') )); // Navigate to the streamer
     }
   }
 
@@ -233,9 +235,7 @@ class _MyWidgetState extends State<HomePageReal> {
                     //   },
                     //   child: Text('Open Camera'),
                     // ),         
-                    Center(
-                      child: WarningScreen(), // If necessary then open the warning screen
-                    ),
+                    
                   ],
                 ),
               ),
@@ -256,7 +256,7 @@ class _MyWidgetState extends State<HomePageReal> {
               label: '',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.search),
+              icon: Icon(Icons.play_arrow),
               label: '',
             ),
             BottomNavigationBarItem(
@@ -268,97 +268,6 @@ class _MyWidgetState extends State<HomePageReal> {
         ),
       ),
     );
-  }
-}
-// Creating the warning screen that pops up (function)
-class WarningScreen extends StatefulWidget {
-  @override
-  _WarningScreenState createState() => _WarningScreenState();
-}
-class _WarningScreenState extends State<WarningScreen> {
-  bool _showWarning = false; // At first don't display the warning container
-  Timer? _timer;
-  late AudioPlayer _audioPlayer; // Initialize the sound
-
-  @override
-  void initState() {
-    super.initState();
-    _audioPlayer = AudioPlayer();
-    _startTimer();
-  }
-
-// Display warning every 4 seconds for testing purposes
-  void _startTimer() {
-    _timer?.cancel();
-    _timer = Timer.periodic(Duration(seconds: 4), (timer) {
-      if (!_showWarning) { // If the warning is showing, don't keep printing new warning in the console (pause timer)
-        setState(() {
-          _showWarning = true;
-          _playAlertSound();
-        });
-      }
-    });
-  }
-
-// Play the alert sound
-  Future<void> _playAlertSound() async {
-    await _audioPlayer.play(AssetSource('alert.mp3'));
-  }
-
-// Function to turn off the warning when the "OK" button is pressed
-  void _dismissWarning() {
-    setState(() {
-      _showWarning = false;
-    });
-    _startTimer();
-  }
-
-// After displaying the warning close it
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _audioPlayer.dispose();
-    super.dispose();
-  }
-
-// UI of the warning
-@override
-  Widget build(BuildContext context) {
-    return _showWarning
-        ? Stack(
-            children: [
-              // Black overlay
-              Container( // Doesnt work
-                color: Colors.black.withOpacity(0.6),
-              ),
-              // Warning content
-              Center(
-                child: Container(
-                  margin: EdgeInsets.all(24),
-                  padding: EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.purple.shade800,
-                    borderRadius: BorderRadius.circular(12.0),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        'Warning: TAKE A BREAK. You have been driving for more than 6 hours.',
-                        style: TextStyle(color: Colors.white, fontSize: 16),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 10),
-                      ElevatedButton(
-                        onPressed: _dismissWarning,
-                        child: Text('OK'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          )
-        : SizedBox.shrink(); // Display nothing if no warning
   }
 }
 
