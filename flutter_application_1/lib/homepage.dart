@@ -245,6 +245,8 @@ class _MyWidgetState extends State<HomePageReal> {
         bottomNavigationBar: BottomNavigationBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
+           showSelectedLabels: false,
+          showUnselectedLabels: false,
           selectedItemColor: Colors.white,
           unselectedItemColor: Colors.white.withOpacity(0.6),
           iconSize: 30,
