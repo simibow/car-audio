@@ -57,7 +57,7 @@ class _PulsatingCirclesState extends State<PulsatingCircles>
     if (widget.elevation != null && widget.elevation! > 20) {
       return const Color(0xFF800E13); // red color for elevation > 20 meters
     } else {
-      return const Color(0xFF190028); // purple color for elevation =< 20 meters
+      return const Color(0xFF430269); // purple color for elevation =< 20 meters; 0xFF190028, 0xFF220135
     }
   }
 

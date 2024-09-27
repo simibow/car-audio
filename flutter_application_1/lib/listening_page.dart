@@ -8,12 +8,18 @@ import 'package:just_audio/just_audio.dart';
 import 'package:flutter/services.dart';
 import 'home_page_test.dart';
 import 'package:mesh_gradient/mesh_gradient.dart';
+import 'dart:math';
 // import modules
 import 'volume_utils.dart';
-import 'audio_controls.dart';
+// import 'audio_controls.dart';
 import 'volume_controller.dart';
 import 'location_utils.dart';
 import 'circle-animation.dart';
+import 'homepage.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'break-prompt.dart';
+import 'waveform-ani.dart';
 
 
 class ListeningPage extends StatefulWidget {
@@ -26,6 +32,10 @@ class ListeningPage extends StatefulWidget {
 }
 
 class _ListeningPageState extends State<ListeningPage> {
+
+  late SpeechToText _speech;
+  bool _isListening = false; // Listening to speech only when necessary
+  String _text = "Press the button to start speaking"; // It isn't hardcoded because the text changes as we speak
   
   // initialize variables
   // elevation measuring related vars
@@ -37,24 +47,57 @@ class _ListeningPageState extends State<ListeningPage> {
   Duration? _totalAudioDuration;
   Duration _currentAudioPosition = Duration.zero;
   int _currentVolume = 0;
+
+  // waveform animation related vars
+  bool _isPlaying = false;
+
+  // bool isNightTime = false; //Required to disable some songs from playing at night time
+  bool _isNightTime() {
+    return true; //test
+    // final now = DateTime.now();
+    // final hour = now.hour;
+    // return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
+  }
+
+  // create a global key to access the state of BreakPrompt in break-prompt.dart
+  final GlobalKey<BreakPromptState> _breakPromptKey = GlobalKey<BreakPromptState>();
+
   late VolumeController _volumeController;
   // speed detection related vars
-  bool _isDriveModeDisabled = true;
+  bool isDeviceStatic = true; // init the app with the static mode
   IconData _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons'); // the icon to be displayed that indicates the mode
   double speedInKmPerHour = 0.0;
   // gesture detection vars
-  Offset? _dragStartPosition;
+  Offset? _horizontalDragStartPosition;
+  Offset? _verticalDragStartPosition;
   // specify the songs in the playlist
   final _playlist = ConcatenatingAudioSource(
     children: [
       AudioSource.asset(
         'assets/audio/Stromae - Papaoutai Instrumental.mp3',
-        tag: {'title': 'Papaoutai'},
+        tag: {'title': 'Papaoutai', 'type': 'upbeat'},
       ),
       AudioSource.asset(
         'assets/audio/c-minor-song.wav',
-        tag: {'title': 'C minor song'},
+        tag: {'title': 'C minor song', 'type': 'sad'},
       ),
+      AudioSource.asset(
+        'assets/audio/eva.mp3',
+        tag: {'title': 'Wake me up', 'type': 'upbeat'},
+      ),
+      AudioSource.asset(
+        'assets/audio/sad.mp3',
+        tag: {'title': 'Skinny love', 'type': 'sad'},
+      ),
+      AudioSource.asset(
+        'assets/audio/the weeknd.mp3',
+        tag: {'title': 'Missed you', 'type': 'sad'},
+      ),
+      AudioSource.asset(
+        'assets/audio/I feel it.mp3',
+        tag: {'title': 'I feel it coming', 'type': 'upbeat'},
+      ),
+
     ],
   );
 
@@ -75,6 +118,8 @@ class _ListeningPageState extends State<ListeningPage> {
   @override
   void initState() {
     super.initState();
+    _speech = SpeechToText(); // Speech will be initialized here
+    _requestPermission();
     // Create an instance of VolumeController
     _volumeController = VolumeController(); 
     // Listen for volume changes
@@ -83,7 +128,7 @@ class _ListeningPageState extends State<ListeningPage> {
         _currentVolume = volume;
       });
     });
-    // to add
+    // get the media volume level; troubleshooting function
     Future<void> _getVolume() async {
       int volume = await _volumeController.getVolume();
       setState(() {
@@ -94,8 +139,10 @@ class _ListeningPageState extends State<ListeningPage> {
     _getVolume();
     // Fetch the location and elevation data when the widget is initialized
     _startLocationUpdates();
+    // create an instance of the audio player
     _audioPlayer = AudioPlayer();
     //print('Initializing playlist...');
+    // init the player and log the media volume in the console
     _initPlaylist().then((_) {
       //print('Playlist initialized');
       _printCurrentMediaVolume();
@@ -105,15 +152,16 @@ class _ListeningPageState extends State<ListeningPage> {
     _audioPlayer.durationStream.listen((duration) {
       //print('Total duration updated: $duration');
       setState(() {
-        _totalAudioDuration = duration;
-        _printCurrentMediaVolume();
+        _totalAudioDuration = duration; // set the total duration of the track (e.g. the 3:56 in 0:03/3:56 below the song name)
+        _printCurrentMediaVolume(); // print changes in the media volume level in the console
       });
     });
 
     _audioPlayer.positionStream.listen((position) {
       //print('Current position updated: $position');
       setState(() {
-        _currentAudioPosition = position;
+        _currentAudioPosition = position; // set the current timestamp in the track (e.g. the 0:03 in 0:03/3:56 below the song name)
+
       });
     });
 
@@ -124,20 +172,127 @@ class _ListeningPageState extends State<ListeningPage> {
         _audioPlayer.seekToNext(); // move to the next track when a song finishes
         _audioPlayer.seek(Duration.zero, index: 0); // go back to the first song when the playlist ends
       }
+
+      // bool _isNightTime() {
+      //   final now = DateTime.now();
+      //   final hour = now.hour;
+      //   return hour >= 8; // If any of these conditions is true then isnightime is true (its night time)
+      // }
+
+      _audioPlayer.sequenceStateStream.listen((sequenceState) async {
+        if (sequenceState != null) {
+          var currentSource = sequenceState.currentSource;
+          var tag = currentSource?.tag as Map<String, dynamic>?;
+
+        while (tag !=  null && tag['type'] ==  'sad' && _isNightTime()) { // For all the songs 
+          print('Skipping sad song at night time');
+
+          await _audioPlayer.seekToNext();
+
+          // if (_swipeDirection == SwipeDirection.left) { // Need to implement being able to swipe and skip, detect which side 
+          //   await _audioPlayer.seekToNext();
+          // } 
+          // else if (_swipeDirection == SwipeDirection.right) {
+          //   await _audioPlayer.seekToPrevious();
+          // }
+
+          currentSource = _audioPlayer.sequenceState?.currentSource;
+          tag = currentSource?.tag as Map<String, dynamic>?; // get tag of another song
+          
+          }
+        }
+      });
     });
   }
 
+  Future<void> _requestPermission() async {
+    final status = await Permission.microphone.request(); // Get microphone permission
+    if (status.isGranted) {
+      print('Permission granted'); // Permission granted
+    } else {
+      print('Permission denied'); // permission denied
+    }
+  }
+
+  void _listen() async {
+    if (!_isListening) { // checks if it's not currently listening
+      bool available = await _speech.initialize();
+
+      if (available) {
+        setState(() => _isListening = true); // If speech available then start listening
+        _speech.listen(
+          onResult: (result) {
+            setState(() {
+              _text = result.recognizedWords; // The speech is then printed in the same text field
+              _handleVoiceCommand(_text); // Recognize prompts
+            });
+          },
+        );
+      }
+    } else {
+      setState(() => _isListening = false); // Stop listening
+      _text = "Press the button to start speaking"; // Revert it back to the hint text
+      _speech.stop(); 
+    }
+  }
+
+    // Recognize and handle specific voice commands with specific prompts
+  void _handleVoiceCommand(String command) {
+    if (command.toLowerCase() == "play next song") {
+      _playNextSong(); // If the certain command is given then perform function
+    } 
+    else if (command.toLowerCase() == "pause the song") {
+      _pauseSong();
+    } 
+    else if (command.toLowerCase() == "play previous song") {
+      _playPreviousSong();
+    }
+    else if (command.toLowerCase() == "play the song") {
+      _playSong();
+    }
+    else if (command.toLowerCase() == "increase the volume") {
+      _volumeController.setMediaVolume(100);
+    }
+    else if (command.toLowerCase() == "lower the volume") {
+      _volumeController.setMediaVolume(20);
+    }
+    else {
+      print("Unrecognized command: $command");  // If nothing recognized
+    }
+  }
+
+  void _playNextSong() { 
+    _audioPlayer.seekToNext();
+    print("Playing next song..."); // Might add functionality after, for now just printing (to know that the prompt was recognized)
+  }
+  void _playPreviousSong() {
+    _audioPlayer.seekToPrevious();
+    print("Playing previous song..");
+  }
+  void _pauseSong() {
+    _audioPlayer.pause();
+    print("Pausing the song...");
+  }
+  void _playSong() {
+    _audioPlayer.play();
+    print("Playing the song...");
+  }
+
   void _onHorizontalDragStart(DragStartDetails details) {
-    // Store the starting position of the drag
-    _dragStartPosition = details.globalPosition;
+    _horizontalDragStartPosition = details.globalPosition;
+    print('Horizontal drag start position: $_horizontalDragStartPosition');
+  }
+  void _onVerticalDragStart(DragStartDetails details) {
+    _verticalDragStartPosition = details.globalPosition;
+    print('Vertical drag start position: $_verticalDragStartPosition');
   }
   // Function to handle swipe gestures
   void _onHorizontalDragEnd(DragEndDetails details) {
-    if (details.primaryVelocity == null || _dragStartPosition == null) return; // Check if swipe velocity is null
+    if (details.primaryVelocity == null || _horizontalDragStartPosition == null) return; // Check if swipe velocity is null
 
     // Check if the drag started from near the left or right edges of the screen
     final screenWidth = MediaQuery.of(context).size.width;
-    final startX = _dragStartPosition!.dx;
+    final startX = _horizontalDragStartPosition!.dx;
 
     // Define edge regions
     // horizontal drag is recognized if it starts from 30% of the screen edges
@@ -145,11 +300,13 @@ class _ListeningPageState extends State<ListeningPage> {
 
     if (startX > edgeThreshold && startX < screenWidth - edgeThreshold) {
       // Ignore drags not starting near the left or right edges
+      // print('drag started from the top or bottom of the screen');
       return;
     }
 
     // Reset the drag start position after handling
-    _dragStartPosition = null;
+    print('reseting dragStartPosition from onHorizontalDragEnd');
+    _horizontalDragStartPosition = null;
 
     // get the song index and length of playlist
     final currentIndex = _audioPlayer.currentIndex;
@@ -161,12 +318,52 @@ class _ListeningPageState extends State<ListeningPage> {
       if (currentIndex == totalPlaylistSongs - 1) {
         _audioPlayer.seek(Duration.zero, index: 0);
       }
-      else { // otherwise go to the next song
-        _audioPlayer.seekToNext();
-      }
-    } else if (details.primaryVelocity! > 0) {
-      // On swipe from left to right go to previous song
+      else {
+      // Move to next song 
+         _audioPlayer.seekToNext();
+    }
+  }  else if (details.primaryVelocity! > 0) {
       _audioPlayer.seekToPrevious();
+  }
+}
+
+  void _onVerticalDragEnd(DragEndDetails details){
+
+    if (_verticalDragStartPosition == null) {
+      print(' Vertical Drag start position is null; ignoring drag.');
+      return; // Ignore incomplete drags
+    }
+    if (_verticalDragStartPosition != null) {
+      // Calculate the end position
+      Offset endPosition = details.globalPosition;
+
+      // Calculate the change in position
+      double dx = endPosition.dx - _verticalDragStartPosition!.dx; // Horizontal change
+      double dy = endPosition.dy - _verticalDragStartPosition!.dy; // Vertical change
+
+      // Calculate the angle of the drag
+      double angle = atan2(dy, dx) * (180 / pi); // Convert radians to degrees
+
+      // Define the angle threshold for a nearly vertical swipe
+      const double angleThreshold = 6; // Allowable deviation from vertical
+
+      print('Angle of drag: $angle');
+
+      // Check if the swipe is primarily upward and within the angle threshold
+      if (angle < -90 + angleThreshold && angle > -90 - angleThreshold) {
+        // Navigate to home page only if drive mode is disabled
+        if (isDeviceStatic) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => HomePageReal()),
+          );
+        }
+      } else {
+        print('angle of drag is not straight enough to go to the home page');
+      }
+      
+      // Reset vertical drag position after handling
+      _verticalDragStartPosition = null;
     }
   }
 
@@ -175,16 +372,28 @@ class _ListeningPageState extends State<ListeningPage> {
     // On double tap pause and/or resume the song
     if (_audioPlayer.playing) {
       _audioPlayer.pause();
+      setState(() {
+        _isPlaying = false;
+      });
     } else {
       _audioPlayer.play();
+      _isPlaying = true;
     }
   }
+
 
   @override
   void dispose() {
     _positionStreamSubscription?.cancel();
     _audioPlayer.dispose();
     super.dispose();
+  }
+
+  
+  void _showBreakPrompt() {
+    if (_breakPromptKey.currentState != null) {
+      _breakPromptKey.currentState!.showWarningOverlay();
+    }
   }
 
   void _startLocationUpdates() {
@@ -204,16 +413,17 @@ class _ListeningPageState extends State<ListeningPage> {
           double speedInMetersPerSecond = position.speed; // Speed in meters per second
           speedInKmPerHour = speedInMetersPerSecond * 3.6; // Convert to km/h
 
-          if (speedInKmPerHour > 5) {
-            print('The device is moving faster than 5 km/h');
-            _isDriveModeDisabled = false; // enter drive mode
-            _iconMode = IconData(0xe1d7, fontFamily: 'MaterialIcons');
-            // You can perform actions here when the speed exceeds 5 km/h
-          } else {
-            print('The device is moving slower than 5 km/h');
-            _isDriveModeDisabled = true; // enter drive mode
-            _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons');
-          }
+          // if (speedInKmPerHour > 1) {
+          //   print('The device is moving faster than 1 km/h');
+          //   isDeviceStatic = false; // enter drive mode
+          //   _iconMode = IconData(0xe1d7, fontFamily: 'MaterialIcons');
+          // } else {
+          //   print('The device is moving slower than 1 km/h');
+          //   isDeviceStatic = true; // enter drive mode
+          //   _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons');
+          // }
+
+
 
           if (currentElevation != null) {
             // set volume based on elevation
@@ -229,7 +439,26 @@ class _ListeningPageState extends State<ListeningPage> {
             }
           }
 
+          // setState(() {
+          //   _currentPosition = position;
+          //   elevation = currentElevation;
+          // });
+          
+          // Check if speed exceeds the threshold to enter/exit drive mode
           setState(() {
+            if (speedInKmPerHour > 1) {
+              print('The device is moving faster than 1 km/h');
+              isDeviceStatic = false; // Not static, enter drive mode
+              _iconMode = IconData(0xe1d7, fontFamily: 'MaterialIcons'); // Car icon
+              // trigger the break prompt
+              _showBreakPrompt();
+            } else {
+              print('The device is moving slower than 1 km/h');
+              isDeviceStatic = true; // Static, exit drive mode
+              _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons'); // Default icon
+            }
+
+            // Update the current position and elevation
             _currentPosition = position;
             elevation = currentElevation;
           });
@@ -237,6 +466,13 @@ class _ListeningPageState extends State<ListeningPage> {
       },
     );
   }
+
+//   bool _isVoiceCommandActive = false;
+//  void _toggleTextField() {
+//     setState(() {
+//       _isVoiceCommandActive = !_isVoiceCommandActive; // Toggle visibility of TextField/activation of the voice command
+//     });
+//   }
 
   String _formatAudioDuration(Duration duration) {
     String twoDigits(int n) => n.toString().padLeft(2, '0');
@@ -247,6 +483,7 @@ class _ListeningPageState extends State<ListeningPage> {
 
   @override
   Widget build(BuildContext context) {
+    
 
     // Define gradient points based on the elevation
     List<MeshGradientPoint> gradientPoints = elevation != null && elevation! > 20
@@ -297,14 +534,20 @@ class _ListeningPageState extends State<ListeningPage> {
         // purple color in the off-center
         MeshGradientPoint(
           position: const Offset(0.5, 0.6),
-          color: const Color(0xFF190028), // 0xFF800E13, 0.2, 0.9
+          color: const Color(0xFF0C0014), //  , 0xFF190028, light - 0xFF3A015C
         ),
         ];
 
     return GestureDetector(
-      onHorizontalDragStart: _onHorizontalDragStart, // detect if swipe starts horizontally
+      onHorizontalDragStart: _onHorizontalDragStart, // check the starting position of the drag
+      onVerticalDragStart: _onVerticalDragStart,
       onHorizontalDragEnd: _onHorizontalDragEnd, // swipe gesture detection
       onDoubleTap: _onDoubleTap, // double tap gesture detection
+      onVerticalDragEnd: _onVerticalDragEnd, // drag up gesture detection
+      onVerticalDragUpdate: (DragUpdateDetails details) {
+        // Track drag movement
+        print('Vertical drag update position: ${details.globalPosition}');
+      },
       child: Scaffold(
         backgroundColor: Colors.black, // fallback color 
         body: Stack(
@@ -316,6 +559,28 @@ class _ListeningPageState extends State<ListeningPage> {
                 options: MeshGradientOptions(),
               ),
             ),
+            // position the mode(drive/static) at the top-right corner of the screen
+            Positioned(
+              top: 50, // Distance from the top
+              right: 10, // Distance from the right
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,  // Align content to the right
+                children: [
+                  const Text(
+                    'Mode',
+                    style: TextStyle(
+                      color: Color(0xBCFFFFFF),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Icon(
+                    _iconMode,
+                    size: 30.0,
+                    color: const Color(0xBCFFFFFF),
+                  ),
+                ],
+              ),
+            ),
             // page content
             Center(
               child: Column(
@@ -323,104 +588,120 @@ class _ListeningPageState extends State<ListeningPage> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const SizedBox(height: 50),
-                  Row(
+
+                  // Align(
+                  //   alignment: Alignment.centerRight,
+                  //   child: Padding(
+                  //     padding: EdgeInsets.only(right: 10.0),
+                  //     child: Column(
+                  //       mainAxisAlignment: MainAxisAlignment.center,
+                  //       children: [
+                  //         const Text(
+                  //           'Mode',
+                  //           style: TextStyle(
+                  //             color: Color(0xBCFFFFFF),
+                  //           ),
+                  //         ),
+                  //         const SizedBox(height: 8),
+                  //         Icon(
+                  //           _iconMode,
+                  //           size: 30.0,
+                  //           color: const Color(0xBCFFFFFF),
+                  //         ),
+                  //       ]
+                  //     ),
+                  //   ),
+                  // ),
+
+
+                  // container with the song's title and timestamp
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-      
-                      const Expanded( // icon representing the volume level
-                        // flex: 1,
-                        child: Icon(
-                          Icons.volume_up,
-                          size: 30.0,
-                          color: Colors.white,
-                        ),
-                      ),
-      
-                      Expanded( // container with the song title and the timestamp in the song
-                        flex: 4,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            StreamBuilder<SequenceState?>(
-                            stream: _audioPlayer.sequenceStateStream,
-                            builder: (context, snapshot) {
-                              final state = snapshot.data;
-                              if (state == null) {
-                                print('SequenceState is null');
-                                return const SizedBox(); // no track loaded
-                              }
-                              
-                              if (state?.sequence.isEmpty ?? true) {
-                                print('Sequence is empty');
-                                return const SizedBox(); // no songs in playlist
-                              }
-                              final currentSource = state.currentSource;
-                              // if (currentSource == null) {
-                              //   print('No current source available');
-                              //   return const Text('No source available');
-                              // }
-                              if (currentSource?.tag == null || currentSource!.tag is! Map<String, dynamic>) {
-                                // if no tag or invalid formatting display a message
-                                return const Text(
-                                  'No title available',
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                );
-                              }
-            
-                              // get title from tag
-                              final title = (currentSource!.tag as Map<String, dynamic>)['title'] as String;
-                              return Text(
-                                title,
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                textAlign: TextAlign.center,
-                              );
-                            },
-                            ),
-      
-                            // display the timestamp in the audio and its total duration
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
-                                style: const TextStyle(fontSize: 18, color: Colors.white),
-                              ),
-                            ),
-                          ]
-                        ),
-                      ),
-      
-                      Expanded(
-                        // flex: 1,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text(
-                              'Mode',
-                              style: TextStyle(
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Icon(
-                              _iconMode,
-                              size: 30.0,
+                      StreamBuilder<SequenceState?>(
+                      stream: _audioPlayer.sequenceStateStream,
+                      builder: (context, snapshot) {
+                        final state = snapshot.data;
+                        if (state == null) {
+                          print('SequenceState is null');
+                          return const SizedBox(); // no track loaded
+                        }
+                        
+                        if (state?.sequence.isEmpty ?? true) {
+                          print('Sequence is empty');
+                          return const SizedBox(); // no songs in playlist
+                        }
+                        final currentSource = state.currentSource;
+                        // if (currentSource == null) {
+                        //   print('No current source available');
+                        //   return const Text('No source available');
+                        // }
+                        if (currentSource?.tag == null || currentSource!.tag is! Map<String, dynamic>) {
+                          // if no tag or invalid formatting display a message
+                          return const Text(
+                            'No title available',
+                            style: TextStyle(
+                              fontSize: 24,
                               color: Colors.white,
+                              fontWeight: FontWeight.bold,
                             ),
-                          ]
+                          );
+                        }
+                          
+                        // get title from tag
+                        final title = (currentSource!.tag as Map<String, dynamic>)['title'] as String;
+                        return Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        );
+                      },
+                      ),
+                    
+                      // display the timestamp in the audio and its total duration
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(
+                          '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
+                          style: const TextStyle(fontSize: 18, color: Colors.white),
                         ),
                       ),
-      
+                    ]
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  Stack(
+                    alignment: Alignment.center, // Ensure the Stack itself is centered
+                    children: [
+                      // Ensure PulsatingCircles stays centered
+                      Align(
+                        alignment: Alignment.center,
+                        child: PulsatingCircles(elevation: elevation),
+                      ),
+                      
+                      // Center the MusicVisualizer inside the PulsatingCircles
+                      Align(
+                        alignment: Alignment.center,
+                        child: MusicVisualizer(isPlaying: _isPlaying),
+                      ),
                     ],
                   ),
       
-                  PulsatingCircles(elevation: elevation),
+                  
+
+                  // BreakPrompt(isDeviceStatic: isDeviceStatic),
+
+                  // WarningScreen(),
+
+                  BreakPrompt(
+                    key: _breakPromptKey,  // Pass the key here
+                    isDeviceStatic: isDeviceStatic,
+                  ),
       
                   // display the play and pause audio controls
                   // Controls(audioPlayer: _audioPlayer),
@@ -461,26 +742,41 @@ class _ListeningPageState extends State<ListeningPage> {
                     color: Colors.white,
                   ),
                   ),
-        
-                  
-                  const SizedBox(height: 20),
+
+                  IconButton(
+                    icon: Icon(Icons.mic, size: 50, color: _isListening ? Colors.purple : Colors.white,), //Activating of the voice command (hide, unhide)
+                    onPressed: _listen,
+                  ),
+
+                if (_isListening)
+                  TextField(
+                    controller: TextEditingController(text:_text), // Display what is being said, being updated all the time
+                    maxLines: null,
+                    style: const TextStyle(color: Colors.white), // Change text color to white
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(borderSide: const BorderSide(color: Colors.white), // Set border color to white
+                      ),
+                    ),
+                  ),
+                
+                  // const SizedBox(height: 20),
       
                   // mock button to the home page to test the drive mode detection
-                  SizedBox(
-                    width: 200,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: _isDriveModeDisabled
-                        ? () {
-                        Navigator.push(
-                          context, 
-                          MaterialPageRoute(builder: (context) => HomePageTest())
-                        );
-                      }
-                      : null, // if drive mode is enabled, disable the button
-                      child: Text('Home')
-                    )
-                  )
+                  // SizedBox(
+                  //   width: 200,
+                  //   height: 50,
+                  //   child: ElevatedButton(
+                  //     onPressed: isDeviceStatic
+                  //       ? () {
+                  //       Navigator.push(
+                  //         context, 
+                  //         MaterialPageRoute(builder: (context) => HomePageTest())
+                  //       );
+                  //     }
+                  //     : null, // if drive mode is enabled, disable the button
+                  //     child: Text('Home')
+                  //   )
+                  // )
                 ],
               ),
             )

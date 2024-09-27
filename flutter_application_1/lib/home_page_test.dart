@@ -221,7 +221,7 @@ class _WarningScreenState extends State<WarningScreen> {
 // Display warning every 4 seconds for testing purposes
   void _startTimer() {
     _timer?.cancel();
-    _timer = Timer.periodic(Duration(seconds: 4), (timer) {
+    _timer = Timer.periodic(Duration(seconds: 7), (timer) {
       if (!_showWarning) { // If the warning is showing, don't keep printing new warning in the console (pause timer)
         setState(() {
           _showWarning = true;
