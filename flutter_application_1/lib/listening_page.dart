@@ -51,12 +51,11 @@ class _ListeningPageState extends State<ListeningPage> {
   // waveform animation related vars
   bool _isPlaying = false;
 
-  // bool isNightTime = false; //Required to disable some songs from playing at night time
   bool _isNightTime() {
-    return true; //test
-    // final now = DateTime.now();
-    // final hour = now.hour;
-    // return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
+    //return true; //test
+    final now = DateTime.now();
+    final hour = now.hour;
+    return hour >= 22 || hour < 8; // If any of these conditions is true then isnightime is true (its night time)
   }
 
   // create a global key to access the state of BreakPrompt in break-prompt.dart
@@ -170,39 +169,71 @@ class _ListeningPageState extends State<ListeningPage> {
       //print('Processing state: $state');
       if (state == ProcessingState.completed) {
         _audioPlayer.seekToNext(); // move to the next track when a song finishes
+        // Automatically skip sad songs after moving to the next one
+        _skipSadSongs(isGoingForward: true);
         _audioPlayer.seek(Duration.zero, index: 0); // go back to the first song when the playlist ends
+        
       }
-
-      // bool _isNightTime() {
-      //   final now = DateTime.now();
-      //   final hour = now.hour;
-      //   return hour >= 8; // If any of these conditions is true then isnightime is true (its night time)
-      // }
 
       _audioPlayer.sequenceStateStream.listen((sequenceState) async {
         if (sequenceState != null) {
           var currentSource = sequenceState.currentSource;
           var tag = currentSource?.tag as Map<String, dynamic>?;
 
-        while (tag !=  null && tag['type'] ==  'sad' && _isNightTime()) { // For all the songs 
-          print('Skipping sad song at night time');
+        // while (tag !=  null && tag['type'] ==  'sad' && _isNightTime()) { // For all the songs 
+        //   print('Skipping sad song at night time');
 
-          await _audioPlayer.seekToNext();
+        //   await _audioPlayer.seekToNext();
 
-          // if (_swipeDirection == SwipeDirection.left) { // Need to implement being able to swipe and skip, detect which side 
-          //   await _audioPlayer.seekToNext();
-          // } 
-          // else if (_swipeDirection == SwipeDirection.right) {
-          //   await _audioPlayer.seekToPrevious();
-          // }
+        //   // if (_swipeDirection == SwipeDirection.left) { // Need to implement being able to swipe and skip, detect which side 
+        //   //   await _audioPlayer.seekToNext();
+        //   // } 
+        //   // else if (_swipeDirection == SwipeDirection.right) {
+        //   //   await _audioPlayer.seekToPrevious();
+        //   // }
 
-          currentSource = _audioPlayer.sequenceState?.currentSource;
-          tag = currentSource?.tag as Map<String, dynamic>?; // get tag of another song
+        //   currentSource = _audioPlayer.sequenceState?.currentSource;
+        //   tag = currentSource?.tag as Map<String, dynamic>?; // get tag of another song
           
-          }
+        //   }
         }
       });
     });
+  }
+
+  void _skipSadSongs({bool isGoingForward = true}) async {
+    await Future.delayed(Duration(milliseconds: 100)); // Small delay to ensure player state is updated
+    var currentSource = _audioPlayer.sequenceState?.currentSource;
+    var tag = currentSource?.tag as Map<String, dynamic>?;
+
+    // Continue skipping if the current song is sad and it's night time
+    while (tag != null && tag['type'] == 'sad' && _isNightTime()) {
+      print('Skipping sad song: ${tag['title']} at night time');
+
+      // Seek to the next song if moving forward, or the previous song if going backward
+      // isGoingForward is used to distinguish between moving forward and backward in the playlist
+      if (isGoingForward) {
+        if (_audioPlayer.hasNext) {
+          await _audioPlayer.seekToNext();
+        } else {
+          // If there is no next song, loop back to the first song
+          await _audioPlayer.seek(Duration.zero, index: 0);
+        }
+      } else { // Handle swipes to the previous song here
+        if (_audioPlayer.hasPrevious) {
+          await _audioPlayer.seekToPrevious();
+        } else {
+          // If there is no previous song, go to the last song in the playlist
+          await _audioPlayer.seek(Duration.zero, index: _playlist.sequence.length - 1);
+        }
+      }
+      // Small delay to ensure the player updates the state after seeking
+      await Future.delayed(Duration(milliseconds: 100));
+      // Update currentSource and tag after seeking
+      currentSource = _audioPlayer.sequenceState?.currentSource;
+      tag = currentSource?.tag as Map<String, dynamic>?;
+      print('Song skipped. Now at: ${_audioPlayer.sequenceState?.currentSource?.tag['title']}');
+    }
   }
 
   Future<void> _requestPermission() async {
@@ -312,18 +343,22 @@ class _ListeningPageState extends State<ListeningPage> {
     final currentIndex = _audioPlayer.currentIndex;
     final totalPlaylistSongs = _playlist.sequence.length;
     
-    // on swipe from right to left
+    // on swipe from right to left (next song)
     if (details.primaryVelocity! < 0) {
       // if it is the last song of the playlist, go to the first one
       if (currentIndex == totalPlaylistSongs - 1) {
-        _audioPlayer.seek(Duration.zero, index: 0);
+        _audioPlayer.seek(Duration.zero, index: 0); // if it is the end of the playlist, go back to the first song
       }
       else {
       // Move to next song 
          _audioPlayer.seekToNext();
-    }
-  }  else if (details.primaryVelocity! > 0) {
+      }
+      // After seeking, check if the next song is sad and skip it if necessary
+      _skipSadSongs(isGoingForward: true);
+    }  else if (details.primaryVelocity! > 0) {
       _audioPlayer.seekToPrevious();
+      // After seeking, check if the previous song is sad and skip it if necessary
+      _skipSadSongs(isGoingForward: false);
   }
 }
 
