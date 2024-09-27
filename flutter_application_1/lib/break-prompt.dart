@@ -35,7 +35,7 @@ class BreakPromptState extends State<BreakPrompt> {
     // start the timer when drive mode is enabled
     if (!widget.isDeviceStatic) {
       _timer?.cancel(); // Cancel any existing timer
-      _timer = Timer.periodic(Duration(seconds: 10), (timer) {
+      _timer = Timer.periodic(Duration(seconds: 30), (timer) {
         if (_overlayEntry == null) {
           // Show the warning overlay only if it is not already visible
           showWarningOverlay();

@@ -72,7 +72,7 @@ class _MyWidgetState extends State<HomePageReal> {
           backgroundColor: Colors.transparent,
           centerTitle: true,
           title: const Text(
-            'THE APP',
+            'Safe and Sound',
             style: TextStyle(
               color: Colors.white,
               fontSize: 25,

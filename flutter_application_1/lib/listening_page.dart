@@ -429,8 +429,8 @@ class _ListeningPageState extends State<ListeningPage> {
             // set volume based on elevation
             if (currentElevation > 20) {
               print('Lowering volume to 20%');
-              //_audioPlayer.setVolume(0.2); // reduce volume to 20% if the area is high -> dangerous
-              _volumeController.setMediaVolume(20);
+              //_audioPlayer.setVolume(0.2); // reduce volume to 30% if the area is high -> dangerous
+              _volumeController.setMediaVolume(30);
             }
             else{
               print('Setting volume to 80%');
@@ -446,14 +446,14 @@ class _ListeningPageState extends State<ListeningPage> {
           
           // Check if speed exceeds the threshold to enter/exit drive mode
           setState(() {
-            if (speedInKmPerHour > 1) {
-              print('The device is moving faster than 1 km/h');
+            if (speedInKmPerHour > 5) {
+              print('The device is moving faster than 5 km/h');
               isDeviceStatic = false; // Not static, enter drive mode
               _iconMode = IconData(0xe1d7, fontFamily: 'MaterialIcons'); // Car icon
               // trigger the break prompt
               _showBreakPrompt();
             } else {
-              print('The device is moving slower than 1 km/h');
+              print('The device is moving slower than 5 km/h');
               isDeviceStatic = true; // Static, exit drive mode
               _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons'); // Default icon
             }
@@ -569,14 +569,14 @@ class _ListeningPageState extends State<ListeningPage> {
                   const Text(
                     'Mode',
                     style: TextStyle(
-                      color: Color(0xBCFFFFFF),
+                      color: Color(0xC9FFFFFF),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Icon(
                     _iconMode,
                     size: 30.0,
-                    color: const Color(0xBCFFFFFF),
+                    color: const Color(0xC9FFFFFF),
                   ),
                 ],
               ),
@@ -667,7 +667,7 @@ class _ListeningPageState extends State<ListeningPage> {
                         padding: const EdgeInsets.all(8.0),
                         child: Text(
                           '${_formatAudioDuration(_currentAudioPosition)} / ${_formatAudioDuration(_totalAudioDuration ?? Duration.zero)}',
-                          style: const TextStyle(fontSize: 18, color: Colors.white),
+                          style: const TextStyle(fontSize: 18, color: Color(0xC9FFFFFF)),
                         ),
                       ),
                     ]
@@ -707,41 +707,40 @@ class _ListeningPageState extends State<ListeningPage> {
                   // Controls(audioPlayer: _audioPlayer),
       
                   // display the coords
-                  _currentPosition == null
-                    ? CircularProgressIndicator() // Show loading indicator while fetching location
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // if (_currentPosition != null)
-                          //   Text(
-                          //       "Current Position: \nLatitude: ${_currentPosition!.latitude}, \nLongitude: ${_currentPosition!.longitude}"
-                          //   ),
-                          if (elevation != null)
-                            Text("Elevation: ${elevation} meters",
-                            style: const TextStyle(
-                                color: Colors.white,
-                              )
-                            ),
-                          if (elevation == null && _currentPosition != null)
-                            Text("Error fetching elevation data"),
-                        ],
-                      ),
+                  // _currentPosition == null
+                  //   ? CircularProgressIndicator() // Show loading indicator while fetching location
+                  //   : Column(
+                  //       mainAxisAlignment: MainAxisAlignment.center,
+                  //       children: [
+                  //         // if (_currentPosition != null)
+                  //         //   Text(
+                  //         //       "Current Position: \nLatitude: ${_currentPosition!.latitude}, \nLongitude: ${_currentPosition!.longitude}"
+                  //         //   ),
+                  //         if (elevation != null)
+                  //           Text("Elevation: ${elevation} meters",
+                  //           style: const TextStyle(
+                  //               color: Colors.white,
+                  //             )
+                  //           ),
+                  //         if (elevation == null && _currentPosition != null)
+                  //           Text("Error fetching elevation data"),
+                  //       ],
+                  //     ),
         
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 100),
       
-                  // WaveformAnimation(),
       
-                  Text('Current Volume: $_currentVolume',
-                  style: const TextStyle(
-                    color: Colors.white,)
-                  ),
+                  // Text('Current Volume: $_currentVolume',
+                  // style: const TextStyle(
+                  //   color: Colors.white,)
+                  // ),
 
-                  Text(
-                    'Current speed: ${speedInKmPerHour.toStringAsFixed(2)} km/h',
-                    style: const TextStyle(
-                    color: Colors.white,
-                  ),
-                  ),
+                  // Text(
+                  //   'Current speed: ${speedInKmPerHour.toStringAsFixed(2)} km/h',
+                  //   style: const TextStyle(
+                  //   color: Colors.white,
+                  // ),
+                  // ),
 
                   IconButton(
                     icon: Icon(Icons.mic, size: 50, color: _isListening ? Colors.purple : Colors.white,), //Activating of the voice command (hide, unhide)
