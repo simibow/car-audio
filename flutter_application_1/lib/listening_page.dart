@@ -6,7 +6,7 @@ import 'dart:async';
 import 'package:just_audio/just_audio.dart';
 // import 'package:audio_service/audio_service.dart';
 import 'package:flutter/services.dart';
-import 'home_page_test.dart';
+//import 'home_page_test.dart';
 import 'package:mesh_gradient/mesh_gradient.dart';
 import 'dart:math';
 // import modules
@@ -449,18 +449,10 @@ class _ListeningPageState extends State<ListeningPage> {
           double speedInMetersPerSecond = position.speed; // Speed in meters per second
           speedInKmPerHour = speedInMetersPerSecond * 3.6; // Convert to km/h
 
-          // if (speedInKmPerHour > 1) {
-          //   print('The device is moving faster than 1 km/h');
-          //   isDeviceStatic = false; // enter drive mode
-          //   _iconMode = IconData(0xe1d7, fontFamily: 'MaterialIcons');
-          // } else {
-          //   print('The device is moving slower than 1 km/h');
-          //   isDeviceStatic = true; // enter drive mode
-          //   _iconMode = IconData(0xe1e1, fontFamily: 'MaterialIcons');
-          // }
 
-
-
+          // IMPORTANT: if you adjust the elevation cap value, you should also adjust the ones at:
+          // - List<MeshGradientPoint> at the current file
+          // - Color _getColorBasedOnElevation() at circle-animation.dart 
           if (currentElevation != null) {
             // set volume based on elevation
             if (currentElevation > 20) {
@@ -474,11 +466,6 @@ class _ListeningPageState extends State<ListeningPage> {
               _volumeController.setMediaVolume(80);
             }
           }
-
-          // setState(() {
-          //   _currentPosition = position;
-          //   elevation = currentElevation;
-          // });
           
           // Check if speed exceeds the threshold to enter/exit drive mode
           setState(() {
@@ -522,6 +509,9 @@ class _ListeningPageState extends State<ListeningPage> {
     
 
     // Define gradient points based on the elevation
+    // IMPORTANT: if you adjust the elevation cap value, you should also adjust the ones at:
+    // - _positionStreamSubscription = Geolocator.getPositionStream at the current file
+    // - Color _getColorBasedOnElevation() at circle-animation.dart 
     List<MeshGradientPoint> gradientPoints = elevation != null && elevation! > 20
       ? [
         // Red-toned gradient for high elevation
@@ -730,10 +720,6 @@ class _ListeningPageState extends State<ListeningPage> {
       
                   
 
-                  // BreakPrompt(isDeviceStatic: isDeviceStatic),
-
-                  // WarningScreen(),
-
                   BreakPrompt(
                     key: _breakPromptKey,  // Pass the key here
                     isDeviceStatic: isDeviceStatic,
@@ -822,6 +808,7 @@ class _ListeningPageState extends State<ListeningPage> {
   }
 }
 
+// Function to print changes in the media volume in the console
 void _printCurrentMediaVolume() async {
   final volume = await VolumeUtils.getMediaVolume();
   print('Current media volume: $volume');

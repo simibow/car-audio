@@ -29,13 +29,12 @@ class BreakPromptState extends State<BreakPrompt> {
     _startTimer();
   }
 
-  // Start a timer of 1 minute if the device is moving
-
+  // Start a timer of 30 seconds if the device is moving
   void _startTimer() {
     // start the timer when drive mode is enabled
     if (!widget.isDeviceStatic) {
       _timer?.cancel(); // Cancel any existing timer
-      _timer = Timer.periodic(Duration(seconds: 30), (timer) {
+      _timer = Timer.periodic(Duration(seconds: 30), (timer) { // the duration between the alerts can be adjusted here
         if (_overlayEntry == null) {
           // Show the warning overlay only if it is not already visible
           showWarningOverlay();
@@ -56,6 +55,7 @@ class BreakPromptState extends State<BreakPrompt> {
   }
 
   // Function to show the warning as an overlay
+  // This is the UI of the warning
   void showWarningOverlay() {
     _overlayEntry = OverlayEntry(
       builder: (context) => Stack(
@@ -123,43 +123,4 @@ class BreakPromptState extends State<BreakPrompt> {
     return SizedBox.shrink(); // The actual UI is handled by the overlay
   }
 
-  // // UI of the warning
-  // @override
-  // Widget build(BuildContext context) {
-  //   return _showWarning
-  //       ? Stack(
-  //           children: [
-  //             // Black overlay
-  //             Container( // Doesnt work
-  //               color: Colors.black.withOpacity(0.6),
-  //             ),
-  //             // Warning content
-  //             Center(
-  //               child: Container(
-  //                 margin: EdgeInsets.all(24),
-  //                 padding: EdgeInsets.all(16),
-  //                 decoration: BoxDecoration(
-  //                   color: Colors.purple.shade800,
-  //                   borderRadius: BorderRadius.circular(12.0),
-  //                 ),
-  //                 child: Column(
-  //                   children: [
-  //                     Text(
-  //                       'Warning: TAKE A BREAK. You have been driving for more than 6 hours.',
-  //                       style: TextStyle(color: Colors.white, fontSize: 16),
-  //                       textAlign: TextAlign.center,
-  //                     ),
-  //                     SizedBox(height: 10),
-  //                     ElevatedButton(
-  //                       onPressed: _dismissWarning,
-  //                       child: Text('OK'),
-  //                     ),
-  //                   ],
-  //                 ),
-  //               ),
-  //             ),
-  //           ],
-  //         )
-  //       : SizedBox.shrink(); // Display nothing if no warning
-  // }
 }

@@ -53,6 +53,9 @@ class _PulsatingCirclesState extends State<PulsatingCircles>
   }
 
   // Function to determine the color based on elevation
+  // IMPORTANT: if you adjust the elevation cap value, you should also adjust the ones at:
+  // - List<MeshGradientPoint> at listening-page.dart
+  // - _positionStreamSubscription = Geolocator.getPositionStream at listening-page.dart
   Color _getColorBasedOnElevation() {
     if (widget.elevation != null && widget.elevation! > 20) {
       return const Color(0xFF800E13); // red color for elevation > 20 meters

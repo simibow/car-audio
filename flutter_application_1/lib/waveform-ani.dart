@@ -8,8 +8,8 @@ class WaveformAni extends StatefulWidget {
     
   }) : super(key: key);
 
-  final int duration;
-  final bool isPlaying;
+  final int duration; // used to calculate the duration of the animation of each waveform bar
+  final bool isPlaying; // tracks if the audio player is currently playing a song; used to pause/play the animation
 
   @override
   _WaveformAniState createState() => _WaveformAniState();
@@ -34,7 +34,6 @@ class _WaveformAniState extends State<WaveformAni> with SingleTickerProviderStat
     if (widget.isPlaying) {
       animationController.repeat(reverse: true);
     }
-    //animationController.repeat(reverse:true);
   }
  
   @override
@@ -84,7 +83,6 @@ class _WaveformAniState extends State<WaveformAni> with SingleTickerProviderStat
 // to be displayed in the listening page
 class MusicVisualizer extends StatelessWidget {
 
-  //List<Color> colors = [Colors.blueAccent, Colors.greenAccent, Colors.redAccent, Colors.yellowAccent];
   List<int> duration = [900, 700, 600, 800, 500];
 
   final bool isPlaying; // determines if a song is playing at the moment
