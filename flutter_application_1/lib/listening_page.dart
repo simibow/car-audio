@@ -209,6 +209,7 @@ class _ListeningPageState extends State<ListeningPage> {
     // Continue skipping if the current song is sad and it's night time
     while (tag != null && tag['type'] == 'sad' && _isNightTime()) {
       print('Skipping sad song: ${tag['title']} at night time');
+      print('hour of night: ${DateTime.now().hour}');
 
       // Seek to the next song if moving forward, or the previous song if going backward
       // isGoingForward is used to distinguish between moving forward and backward in the playlist

@@ -17,16 +17,32 @@ The drowsiness system detecting whether the driver is tired or not works as expl
 
 ### BREAK NOTIFICATION 
 
-For testing purposes, every 10 seconds, a warning is displayed on the screen if you have been driving at 1 km/h (for testing purposes) followed by a sound alert to bring awareness to the driver that they have been driving for too long. It can be closed by clicking the "ok" button. 
-Ideally, the app would detect how long the driver has been driving (check engine work/google map route length) and display the warning then.
+For testing purposes, every 30 seconds, a warning is displayed on the screen if you have been driving above 5 km/h followed by a sound alert to bring awareness to the driver that they have been driving for too long. It can be closed by clicking the "ok" button.
 
-### SPEED DETECTOR (DANGER MODE)
+#### Improvement suggestions
 
-### VOLUME CHANGE BASED ON ELEVATION (DANGER MODE)
+- The app should track driving time continuously, even during short stops at traffic lights or intersections. To avoid false resets, the app should disregard brief pauses in movement and trigger the alert based on the total uninterrupted driving time.
+- The app can be integrated with the car's engine data in order to detect when the engine has been running without interruption. This can provide more accurate detection of driving time, even if the GPS signal is weak.
+
+### ALTITUDE DETECTION (DANGER MODE)
+
+The GPS detects the coordinates of the device and sends a request to the [Open Elevation API](https://open-elevation.com/), which sends back the elevation of the point. For testing purposes, if it is above 20 meters the area is considered a high mountainous area with a steep curved roads and the media volume is consequently lowered down to 30%. This is done in order to keep the driver's focus on the road.
+
+#### Improvement suggestions
+
+Instead of relying solely on elevation data, integrate map data to determine the actual road conditions. For instance, the app could use services like Google Maps or OpenStreetMap to identify whether the driver is on a mountainous, narrow, or dangerous road.
+
+### SPEED DETECTION (DRIVE MODE)
+
+Speed is measured by getting GPS data. It is a built-in method from the geolocator package. For testing purposes, the drive mode cap is set to 5km/h. When this limit is exceeded, functionalities such as accessing the home page and settings are blocked, and the user can only play the playlists they already have. This is done in order to limit interaction with the screen, since those pages require the user to look at the screen, type out song names and so on. 
+
+#### Improvement suggestions
+
+Again, short stops, such as at traffic lights or intersections should be ignored and the device should exit drive mode only when a certain timeout has passed. For example, [the average waiting time at traffic lights](https://www.patonsinsurance.co.uk/how-long-to-you-spend-waiting-at-traffic-lights/) is 60-90 seconds, so the device could exit drive mode after this timeout has passsed.
 
 ### NIGHT TIME MODE
 
-At night time, sad songs are disabled from playing. Only upbeat songs play and the sad ones are being skipped. It also works with gestures.
+At night time, sad songs are disabled from playing. Only upbeat songs play and the sad ones are being skipped. It works when the songs play automatically when the previous one finishes, as well as when the user skips or goes back to the previous song.
 
 ### SPEECH TO TEXT
 
@@ -44,7 +60,7 @@ Android: Version 12 or higher.
 
 IDE: An IDE, such as VS Code.
 
-Flutter Extension: Recommended for the IDE of choice.
+Flutter and Dart Extensions: Recommended for the IDE of choice.
 
 Android: Android Studio for Android app building.
 
@@ -59,6 +75,7 @@ Ensure you have Flutter installed along with the necessary IDE and platform-spec
 Use the following commands to clean and retrieve dependencies:
 
 ```
+cd flutter_application_1
 flutter clean
 flutter pub get
 flutter run
